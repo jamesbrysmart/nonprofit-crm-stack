@@ -152,6 +152,7 @@ export type BatchProcessingRow = {
   giftAidTextVersion: string | null;
   recurringAgreement: {
     id: string;
+    person?: { id: string } | null;
   } | null;
   committedGift: {
     id: string;

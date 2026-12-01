@@ -86,6 +86,9 @@ const loadStoredRecord = async (
       giftAidTextVersion: true,
       recurringAgreement: {
         id: true,
+        person: {
+          id: true,
+        },
       },
       appeal: {
         id: true,

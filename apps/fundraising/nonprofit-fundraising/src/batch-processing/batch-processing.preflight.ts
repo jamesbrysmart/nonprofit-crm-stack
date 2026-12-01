@@ -6,6 +6,7 @@ import {
   hasSufficientDonorEvidenceForNewDonor,
   isExplicitAnonymousDonor,
 } from 'src/gift-staging-review/gift-staging-processability';
+import { isRecurringAgreementForDonor } from 'src/recurring/recurring.model';
 import { normalizeString } from 'src/utils/normalize-string';
 
 type BatchProcessingLikeRow = Pick<
@@ -37,6 +38,7 @@ export type BatchPreflightIssueCode =
   | 'DONOR_PRIMARY_EMAIL_CONFLICT'
   | 'DONOR_EVIDENCE_REQUIRED'
   | 'ANONYMOUS_DONOR_RECURRING_UNSUPPORTED'
+  | 'RECURRING_AGREEMENT_DONOR_MISMATCH'
   | 'AMOUNT_REQUIRED'
   | 'AMOUNT_INVALID'
   | 'CURRENCY_REQUIRED'
@@ -156,6 +158,17 @@ export const classifyBatchPreflight = (
       isProviderBackedRecurringRow(row))
   ) {
     issueCodes.push('ANONYMOUS_DONOR_RECURRING_UNSUPPORTED');
+  }
+
+  if (
+    !isExplicitAnonymousDonor({ isAnonymousDonor: row.isAnonymousDonor }) &&
+    normalizeString(row.recurringAgreement?.id) !== '' &&
+    !isRecurringAgreementForDonor({
+      agreementDonorId: row.recurringAgreement?.person?.id,
+      giftDonorId: row.donor?.id,
+    })
+  ) {
+    issueCodes.push('RECURRING_AGREEMENT_DONOR_MISMATCH');
   }
 
   if (typeof amountMicros !== 'number' || !Number.isFinite(amountMicros)) {

@@ -50,6 +50,15 @@ export type FailedWriteback = {
   executionPath: 'BATCH' | 'ROW_FALLBACK';
 };
 
+// Twenty refused the request before running it, so nothing was written and the
+// row stays eligible for the next processing run.
+export type RetryableWriteback = {
+  id: string;
+  processingStatus: 'NOT_PROCESSED';
+  errorDetail: string;
+  executionPath: 'BATCH' | 'ROW_FALLBACK';
+};
+
 export type NotReadyWriteback = {
   id: string;
   processingStatus: 'NOT_PROCESSED';
@@ -60,6 +69,7 @@ export type NotReadyWriteback = {
 export type RowWriteback =
   | SuccessfulWriteback
   | FailedWriteback
+  | RetryableWriteback
   | NotReadyWriteback;
 
 export type BatchGiftEntry = {

@@ -271,6 +271,36 @@ export const loadRecurringAgreementPaymentHealthInput = async (
   );
 };
 
+export const loadRecurringAgreementHolder = async (
+  client: CoreApiClient,
+  recurringAgreementId: string,
+): Promise<{ id: string; donorId: string } | null> => {
+  const result = await client.query({
+    recurringAgreement: {
+      __args: {
+        filter: {
+          id: {
+            eq: recurringAgreementId,
+          },
+        },
+      },
+      id: true,
+      person: {
+        id: true,
+      },
+    },
+  });
+  const agreement = extractQueryRecord<{
+    id?: string | null;
+    person?: { id?: string | null } | null;
+  }>(result, 'recurringAgreement');
+  const id = normalizeString(agreement?.id);
+
+  return id === ''
+    ? null
+    : { id, donorId: normalizeString(agreement?.person?.id) };
+};
+
 export const advanceRecurringAgreementExpectation = async (
   client: CoreApiClient,
   recurringAgreementId: string,

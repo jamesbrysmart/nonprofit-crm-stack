@@ -492,6 +492,7 @@ The findings above are grouped by the shared rule behind them. Several defects c
 - A linked recurring agreement belongs to the gift's donor; refuse a mismatch before writing. No route currently checks this.
 - Company and Opportunity combinations are validated before any record is created.
 - Resolves: a single staged row committing a failed payment; manual entry advancing another donor's agreement; a refused Opportunity payment leaving behind a new Company.
+- **Done 2026-12-01.** Both processing loaders now use one `GIFT_STAGING_PROCESSING_ROW_SELECTION`. The single and selected-row loader had also omitted payment economics, the reporting amount and the anonymity flag, so those gifts could lose fees, drop out of totals or ignore anonymity. `isRecurringAgreementForDonor` is the shared agreement rule, applied by New gift before any write and by the batch preflight (`RECURRING_AGREEMENT_DONOR_MISMATCH`). New gift now validates the payload, agreement, appeal and Opportunity before creating a donor or company.
 
 **W3. Recurring payment recording.** Each recurring payment becomes its own payment record and committed gift, through the same path for agreements created manually, through Stripe or by donation forms.
 
@@ -504,7 +505,9 @@ The findings above are grouped by the shared rule behind them. Several defects c
 - Keep failure and recovery details on a staging row until it is resolved; readiness checks must not erase them.
 - Rate-limit refusals: correct the "safe to process again" message, and make a confirmed pre-write refusal eligible for a safe retry if that stays small. Automatic retries (added 2026-11-22) make this rarer.
 
-**Cheap usability fix (not a blocker):** New gift's duplicate warning should show a committed gift once, without its own `PROCESSED` staging row.
+- **Done 2026-12-01.** Readiness checks keep a failed row's error. A rate-limited create is stored as not processed with its ready status unchanged, so the next run retries it.
+
+**Cheap usability fix (not a blocker):** New gift's duplicate warning should show a committed gift once, without its own `PROCESSED` staging row. **Done 2026-12-01.**
 
 #### Product decisions still open
 

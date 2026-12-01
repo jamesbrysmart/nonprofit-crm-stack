@@ -9,6 +9,7 @@ import {
   requiresRecurringRowFallback,
   type BatchGiftEntry,
   type FailedWriteback,
+  type RetryableWriteback,
   type NotReadyWriteback,
   type RowWriteback,
   type SuccessfulWriteback,
@@ -43,7 +44,7 @@ export type BatchExecutionMetrics = {
 
 export type BatchCreateResult = {
   successfulWritebacks: SuccessfulWriteback[];
-  failedWritebacks: FailedWriteback[];
+  failedWritebacks: (FailedWriteback | RetryableWriteback)[];
   metrics: BatchExecutionMetrics;
 };
 
@@ -215,11 +216,12 @@ const executeBatchGiftChunk = async (
     if (error instanceof GiftCreateRateLimitedError) {
       return {
         successfulWritebacks: [],
-        failedWritebacks: entries.map((entry) =>
-          buildFailedWriteback({
-            rowId: entry.row.id,
+        failedWritebacks: entries.map(
+          (entry): RetryableWriteback => ({
+            id: entry.row.id,
+            processingStatus: 'NOT_PROCESSED',
             errorDetail:
-              'Twenty is rate limiting requests, so no gift was created for this row. It is safe to process it again shortly.',
+              'Twenty was busy, so no gift was created for this row. It is still ready and will be processed next time.',
             executionPath: 'BATCH',
           }),
         ),

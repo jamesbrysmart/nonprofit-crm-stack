@@ -6,7 +6,11 @@ import { recomputeAppealSourceRollups } from 'src/appeal-source-rollups/appeal-s
 import { recomputeCompanyRollups } from 'src/company-rollups/company-rollups';
 import { recomputeDonorRollups } from 'src/donor-rollups/donor-rollups';
 import { buildGiftAidIntake } from 'src/gift-aid/gift-aid-intake';
-import { advanceRecurringAgreementExpectation } from 'src/recurring/recurring.service';
+import { isRecurringAgreementForDonor } from 'src/recurring/recurring.model';
+import {
+  advanceRecurringAgreementExpectation,
+  loadRecurringAgreementHolder,
+} from 'src/recurring/recurring.service';
 import { resolveAppealSourceSelection } from 'src/appeal-sources/appeal-source-integrity';
 import { resolveSoftCreditSelection } from 'src/soft-credits/soft-credit-integrity';
 import {
@@ -167,40 +171,38 @@ const ensureCompanyForManualGift = async (
   return companyId;
 };
 
-const resolveIndividualDonorId = async (
-  client: CoreApiClient,
+const getSelectedExistingDonorId = (
   body: ManualGiftEntryRequest,
-  donorChoice: ManualGiftDonorChoice,
+  donorChoice: ManualGiftDonorChoice | null,
 ) => {
-  if (donorChoice === 'USE_EXISTING') {
-    const selectedDonorId = normalizeString(body.selectedDonorId);
-
-    if (selectedDonorId === '') {
-      throw new Error('Select an existing donor before creating the gift');
-    }
-
-    return selectedDonorId;
+  if (donorChoice !== 'USE_EXISTING') {
+    return null;
   }
 
-  return ensurePersonForManualGift(client, body);
+  const selectedDonorId = normalizeString(body.selectedDonorId);
+
+  if (selectedDonorId === '') {
+    throw new Error('Select an existing donor before creating the gift');
+  }
+
+  return selectedDonorId;
 };
 
-const resolveCompanyId = async (
-  client: CoreApiClient,
+const getSelectedExistingCompanyId = (
   body: ManualGiftEntryRequest,
-  companyChoice: ManualGiftCompanyChoice,
+  companyChoice: ManualGiftCompanyChoice | null,
 ) => {
-  if (companyChoice === 'USE_EXISTING') {
-    const selectedCompanyId = normalizeString(body.selectedCompanyId);
-
-    if (selectedCompanyId === '') {
-      throw new Error('Select an existing company before creating the gift');
-    }
-
-    return selectedCompanyId;
+  if (companyChoice !== 'USE_EXISTING') {
+    return null;
   }
 
-  return ensureCompanyForManualGift(client, body);
+  const selectedCompanyId = normalizeString(body.selectedCompanyId);
+
+  if (selectedCompanyId === '') {
+    throw new Error('Select an existing company before creating the gift');
+  }
+
+  return selectedCompanyId;
 };
 
 const validateOpportunityCompany = async (
@@ -208,10 +210,17 @@ const validateOpportunityCompany = async (
   args: {
     opportunityId: string;
     companyId: string | null;
+    isNewCompany: boolean;
   },
 ) => {
   if (args.opportunityId === '') {
     return;
+  }
+
+  if (args.isNewCompany) {
+    throw new Error(
+      'Selected opportunity does not belong to the selected company',
+    );
   }
 
   const result = await client.query({
@@ -247,7 +256,39 @@ const validateOpportunityCompany = async (
   }
 };
 
-const handler = async (
+const validateRecurringAgreementDonor = async (
+  client: CoreApiClient,
+  args: {
+    recurringAgreementId: string;
+    donorId: string | null;
+  },
+) => {
+  if (args.recurringAgreementId === '') {
+    return;
+  }
+
+  const agreement = await loadRecurringAgreementHolder(
+    client,
+    args.recurringAgreementId,
+  );
+
+  if (!agreement) {
+    throw new Error('Selected recurring agreement was not found');
+  }
+
+  if (
+    !isRecurringAgreementForDonor({
+      agreementDonorId: agreement.donorId,
+      giftDonorId: args.donorId,
+    })
+  ) {
+    throw new Error(
+      'Selected recurring agreement belongs to a different donor',
+    );
+  }
+};
+
+export const createManualGiftHandler = async (
   event: RoutePayload<ManualGiftEntryRequest>,
 ): Promise<ManualGiftEntryResponse> => {
   const body = event.body ?? ({} as ManualGiftEntryRequest);
@@ -263,32 +304,21 @@ const handler = async (
     donorType === 'COMPANY'
       ? getManualGiftCompanyChoice(body.companyChoice)
       : null;
-  const donorId =
-    donorType === 'INDIVIDUAL' && !isAnonymousManualGift
-      ? await resolveIndividualDonorId(
-          client,
-          body,
-          donorChoice as ManualGiftDonorChoice,
-        )
-      : null;
-  const companyId =
-    donorType === 'COMPANY'
-      ? await resolveCompanyId(
-          client,
-          body,
-          companyChoice as ManualGiftCompanyChoice,
-        )
-      : null;
-  if (
-    isAnonymousManualGift &&
-    normalizeString(body.selectedRecurringAgreementId) !== ''
-  ) {
+  // Check every rule before the first write, so a refused gift leaves no new
+  // donor or company behind. Donor and company are linked as relations below.
+  const payload = buildManualGiftPayload({ body, donorType });
+  const recurringAgreementId = normalizeString(payload.recurringAgreementId);
+  const existingDonorId = getSelectedExistingDonorId(body, donorChoice);
+  const existingCompanyId = getSelectedExistingCompanyId(body, companyChoice);
+  if (isAnonymousManualGift && recurringAgreementId !== '') {
     throw new Error(
       'Anonymous donor gifts cannot be linked to recurring agreements',
     );
   }
-  const payload = buildManualGiftPayload({ body, donorType, donorId, companyId });
-  const recurringAgreementId = normalizeString(payload.recurringAgreementId);
+  await validateRecurringAgreementDonor(client, {
+    recurringAgreementId,
+    donorId: existingDonorId,
+  });
   const { appealId, appealSourceId, fundId } =
     await resolveAppealAndFundSelection(client, body);
   const softCreditSelection = resolveSoftCreditSelection({
@@ -314,8 +344,18 @@ const handler = async (
   );
   await validateOpportunityCompany(client, {
     opportunityId,
-    companyId,
+    companyId: existingCompanyId,
+    isNewCompany: companyChoice === 'CREATE_NEW',
   });
+
+  const donorId =
+    donorType !== 'INDIVIDUAL' || isAnonymousManualGift
+      ? null
+      : existingDonorId ?? (await ensurePersonForManualGift(client, body));
+  const companyId =
+    donorType !== 'COMPANY'
+      ? null
+      : existingCompanyId ?? (await ensureCompanyForManualGift(client, body));
   const giftData = {
     ...payload,
     ...(donorId ? buildGiftAidIntake(body, donorId) : {}),
@@ -540,7 +580,7 @@ export default defineLogicFunction({
   description:
     'Creates a committed gift after explicit donor choice in the manual entry flow.',
   timeoutSeconds: 15,
-  handler,
+  handler: createManualGiftHandler,
   httpRouteTriggerSettings: {
     path: '/manual-gift-entry/create-gift',
     httpMethod: 'POST',

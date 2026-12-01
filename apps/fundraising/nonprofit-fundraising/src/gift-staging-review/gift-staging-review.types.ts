@@ -84,6 +84,7 @@ export type StoredGiftStagingRecord = {
   recurringAgreement:
     | {
         id: string;
+        person?: { id: string } | null;
       }
     | null;
   appeal:

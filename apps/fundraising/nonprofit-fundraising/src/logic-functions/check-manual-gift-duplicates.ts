@@ -48,7 +48,9 @@ const buildCommittedGiftMatches = (
       status: 'PROCESSED',
     }));
 
-const buildStagedGiftMatches = (
+// A processed row already appears as its committed gift, so only unresolved
+// staged rows are shown alongside committed gifts.
+export const buildStagedGiftMatches = (
   rows:
     | Array<{
         id: string;
@@ -70,6 +72,7 @@ const buildStagedGiftMatches = (
   (rows ?? [])
     .filter(
       (row) =>
+        row.processingStatus !== 'PROCESSED' &&
         row.amount?.amountMicros === targetAmountMicros &&
         normalizeCurrencyCode(row.amount?.currencyCode ?? undefined) ===
           targetCurrencyCode,

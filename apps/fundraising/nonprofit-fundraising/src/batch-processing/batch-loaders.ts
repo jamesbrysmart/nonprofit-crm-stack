@@ -1,4 +1,4 @@
-import { CoreApiClient } from 'twenty-client-sdk/core';
+import { CoreApiClient, type CoreSchema } from 'twenty-client-sdk/core';
 import type {
   BatchGiftCodingRow,
   BatchProcessingRow,
@@ -26,6 +26,128 @@ const buildIdFilter = (ids: string[]) => ({
     in: ids,
   },
 });
+
+// Every processing path loads rows through this one selection, so a field the
+// payload or payment gate reads cannot be missing from one route only.
+export const GIFT_STAGING_PROCESSING_ROW_SELECTION = {
+  id: true,
+  name: true,
+  donorFirstName: true,
+  donorLastName: true,
+  donorEmail: true,
+  donorMailingAddress: {
+    addressStreet1: true,
+    addressStreet2: true,
+    addressCity: true,
+    addressState: true,
+    addressPostcode: true,
+    addressCountry: true,
+  },
+  amount: {
+    amountMicros: true,
+    currencyCode: true,
+  },
+  giftDate: true,
+  donationType: true,
+  paymentType: true,
+  externalId: true,
+  sourceFingerprint: true,
+  providerEventId: true,
+  provider: true,
+  providerPaymentId: true,
+  coveredFeeAmount: {
+    amountMicros: true,
+    currencyCode: true,
+  },
+  grossPaymentAmount: {
+    amountMicros: true,
+    currencyCode: true,
+  },
+  reportingAmount: {
+    amountMicros: true,
+    currencyCode: true,
+  },
+  processingFeeAmount: {
+    amountMicros: true,
+    currencyCode: true,
+  },
+  netReceivedAmount: {
+    amountMicros: true,
+    currencyCode: true,
+  },
+  providerPayoutReference: true,
+  paymentProviderCustomerId: true,
+  providerAgreementId: true,
+  providerIntervalUnit: true,
+  providerIntervalCount: true,
+  donorPhone: true,
+  supporterEmailOptOut: true,
+  isAnonymousDonor: true,
+  rawProviderEvidence: true,
+  appealSourceExternalId: true,
+  sourceAppealName: true,
+  sourceFundName: true,
+  donorResolutionState: true,
+  donor: {
+    id: true,
+    supporterEmailOptOut: true,
+    emails: {
+      primaryEmail: true,
+      additionalEmails: true,
+    },
+  },
+  softCreditPerson: {
+    id: true,
+    name: {
+      firstName: true,
+      lastName: true,
+    },
+  },
+  softCreditCompany: {
+    id: true,
+    name: true,
+  },
+  softCreditType: true,
+  fund: {
+    id: true,
+    name: true,
+  },
+  appeal: {
+    id: true,
+    name: true,
+    defaultFund: {
+      id: true,
+      name: true,
+    },
+  },
+  appealSource: {
+    id: true,
+    name: true,
+    appeal: {
+      id: true,
+    },
+  },
+  giftReadyStatus: true,
+  paymentState: true,
+  processingStatus: true,
+  errorDetail: true,
+  giftAidRequested: true,
+  giftAidDeclarationCaptured: true,
+  giftAidDeclarationDate: true,
+  giftAidCoverageScope: true,
+  giftAidDeclarationSource: true,
+  giftAidTextVersion: true,
+  recurringAgreement: {
+    id: true,
+    person: {
+      id: true,
+    },
+  },
+  committedGift: {
+    id: true,
+    name: true,
+  },
+} satisfies CoreSchema.GiftStagingGenqlSelection;
 
 export const loadBatchProcessingContext = async (
   client: CoreApiClient,
@@ -63,122 +185,7 @@ export const loadBatchProcessingContext = async (
         },
       },
       edges: {
-        node: {
-          id: true,
-          name: true,
-          donorFirstName: true,
-          donorLastName: true,
-          donorEmail: true,
-          donorMailingAddress: {
-            addressStreet1: true,
-            addressStreet2: true,
-            addressCity: true,
-            addressState: true,
-            addressPostcode: true,
-            addressCountry: true,
-          },
-          amount: {
-            amountMicros: true,
-            currencyCode: true,
-          },
-          giftDate: true,
-          donationType: true,
-          paymentType: true,
-          externalId: true,
-          sourceFingerprint: true,
-          providerEventId: true,
-          provider: true,
-          providerPaymentId: true,
-          coveredFeeAmount: {
-            amountMicros: true,
-            currencyCode: true,
-          },
-          grossPaymentAmount: {
-            amountMicros: true,
-            currencyCode: true,
-          },
-          reportingAmount: {
-            amountMicros: true,
-            currencyCode: true,
-          },
-          processingFeeAmount: {
-            amountMicros: true,
-            currencyCode: true,
-          },
-          netReceivedAmount: {
-            amountMicros: true,
-            currencyCode: true,
-          },
-          providerPayoutReference: true,
-          paymentProviderCustomerId: true,
-          providerAgreementId: true,
-          providerIntervalUnit: true,
-          providerIntervalCount: true,
-          donorPhone: true,
-          supporterEmailOptOut: true,
-          isAnonymousDonor: true,
-          rawProviderEvidence: true,
-          appealSourceExternalId: true,
-          sourceAppealName: true,
-          sourceFundName: true,
-          donorResolutionState: true,
-          donor: {
-            id: true,
-            supporterEmailOptOut: true,
-            emails: {
-              primaryEmail: true,
-              additionalEmails: true,
-            },
-          },
-          softCreditPerson: {
-            id: true,
-            name: {
-              firstName: true,
-              lastName: true,
-            },
-          },
-          softCreditCompany: {
-            id: true,
-            name: true,
-          },
-          softCreditType: true,
-          fund: {
-            id: true,
-            name: true,
-          },
-          appeal: {
-            id: true,
-            name: true,
-            defaultFund: {
-              id: true,
-              name: true,
-            },
-          },
-          appealSource: {
-            id: true,
-            name: true,
-            appeal: {
-              id: true,
-            },
-          },
-          giftReadyStatus: true,
-          paymentState: true,
-          processingStatus: true,
-          errorDetail: true,
-          giftAidRequested: true,
-          giftAidDeclarationCaptured: true,
-          giftAidDeclarationDate: true,
-          giftAidCoverageScope: true,
-          giftAidDeclarationSource: true,
-          giftAidTextVersion: true,
-          recurringAgreement: {
-            id: true,
-          },
-          committedGift: {
-            id: true,
-            name: true,
-          },
-        },
+        node: GIFT_STAGING_PROCESSING_ROW_SELECTION,
       },
     },
   });
@@ -373,99 +380,7 @@ export const loadGiftStagingRowsForProcessing = async (
         filter: buildIdFilter(giftStagingIds),
       },
       edges: {
-        node: {
-          id: true,
-          name: true,
-          donorFirstName: true,
-          donorLastName: true,
-          donorEmail: true,
-          donorMailingAddress: {
-            addressStreet1: true,
-            addressStreet2: true,
-            addressCity: true,
-            addressState: true,
-            addressPostcode: true,
-            addressCountry: true,
-          },
-          amount: {
-            amountMicros: true,
-            currencyCode: true,
-          },
-          giftDate: true,
-          donationType: true,
-          paymentType: true,
-          externalId: true,
-          sourceFingerprint: true,
-          providerEventId: true,
-          provider: true,
-          providerPaymentId: true,
-          paymentProviderCustomerId: true,
-          providerAgreementId: true,
-          providerIntervalUnit: true,
-          providerIntervalCount: true,
-          donorPhone: true,
-          supporterEmailOptOut: true,
-          rawProviderEvidence: true,
-          appealSourceExternalId: true,
-          sourceAppealName: true,
-          sourceFundName: true,
-          donorResolutionState: true,
-          donor: {
-            id: true,
-            supporterEmailOptOut: true,
-            emails: {
-              primaryEmail: true,
-              additionalEmails: true,
-            },
-          },
-          softCreditPerson: {
-            id: true,
-            name: {
-              firstName: true,
-              lastName: true,
-            },
-          },
-          softCreditCompany: {
-            id: true,
-            name: true,
-          },
-          softCreditType: true,
-          fund: {
-            id: true,
-            name: true,
-          },
-          appeal: {
-            id: true,
-            name: true,
-            defaultFund: {
-              id: true,
-              name: true,
-            },
-          },
-          appealSource: {
-            id: true,
-            name: true,
-            appeal: {
-              id: true,
-            },
-          },
-          giftReadyStatus: true,
-          processingStatus: true,
-          errorDetail: true,
-          giftAidRequested: true,
-          giftAidDeclarationCaptured: true,
-          giftAidDeclarationDate: true,
-          giftAidCoverageScope: true,
-          giftAidDeclarationSource: true,
-          giftAidTextVersion: true,
-          recurringAgreement: {
-            id: true,
-          },
-          committedGift: {
-            id: true,
-            name: true,
-          },
-        },
+        node: GIFT_STAGING_PROCESSING_ROW_SELECTION,
       },
     },
   });

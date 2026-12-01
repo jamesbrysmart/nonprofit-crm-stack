@@ -189,3 +189,17 @@ export const buildRecurringAgreementReviewRecord = (
     recentGiftStagings: record.giftStagings,
   };
 };
+
+// One rule for every intake route: a gift can only fulfil an agreement held by
+// its own donor. An agreement without a donor has no holder to contradict.
+export const isRecurringAgreementForDonor = ({
+  agreementDonorId,
+  giftDonorId,
+}: {
+  agreementDonorId: string | null | undefined;
+  giftDonorId: string | null | undefined;
+}) => {
+  const agreementDonor = normalizeString(agreementDonorId);
+
+  return agreementDonor === '' || agreementDonor === normalizeString(giftDonorId);
+};

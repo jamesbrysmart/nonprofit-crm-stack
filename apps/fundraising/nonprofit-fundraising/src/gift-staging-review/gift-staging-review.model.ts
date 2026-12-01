@@ -342,6 +342,10 @@ export const deriveReviewIssues = (
     'Anonymous recurring gifts are not supported yet',
   );
   addIssue(
+    'RECURRING_AGREEMENT_DONOR_MISMATCH',
+    'Recurring agreement belongs to a different donor',
+  );
+  addIssue(
     'RECURRING_INTERVAL_INVALID',
     'Recurring interval evidence needs review',
   );
@@ -512,6 +516,20 @@ export const deriveReviewState = (
           'Anonymous donor processing is not yet supported for recurring gifts.',
         nextAction:
           'Review the donor details or remove the anonymous donor decision before processing this recurring gift.',
+        hasBlocker: true,
+      };
+    }
+
+    if (
+      record.preflightIssueCodes.includes('RECURRING_AGREEMENT_DONOR_MISMATCH')
+    ) {
+      return {
+        title: 'Needs review',
+        tone: 'warning',
+        reason:
+          'The linked recurring agreement belongs to a different donor, so this gift cannot count as its payment.',
+        nextAction:
+          'Link the donor who holds the agreement, or remove the agreement link, before processing.',
         hasBlocker: true,
       };
     }

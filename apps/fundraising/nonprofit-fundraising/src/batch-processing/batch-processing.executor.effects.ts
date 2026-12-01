@@ -14,7 +14,11 @@ import {
   collectDonorIds,
   recomputeDonorRollups,
 } from 'src/donor-rollups/donor-rollups';
-import type { FailedWriteback, SuccessfulWriteback } from './batch-processing.executor.support';
+import type {
+  FailedWriteback,
+  RetryableWriteback,
+  SuccessfulWriteback,
+} from './batch-processing.executor.support';
 import { createCoreApiClient } from 'src/core-api/rate-limit-retry';
 
 export const runBatchProcessingSideEffects = async (
@@ -95,7 +99,7 @@ export const finalizeBatchExecutionMetrics = ({
   metrics,
 }: {
   successfulWritebacks: SuccessfulWriteback[];
-  failedWritebacks: FailedWriteback[];
+  failedWritebacks: (FailedWriteback | RetryableWriteback)[];
   metrics: {
     batchPathProcessed: number;
     batchPathFailed: number;

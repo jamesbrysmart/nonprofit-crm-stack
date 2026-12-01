@@ -369,8 +369,17 @@ describe('gift execution commit boundary', () => {
     expect(result.successfulWritebacks).toEqual([]);
     expect(result.failedWritebacks).toHaveLength(2);
     for (const failed of result.failedWritebacks) {
+      expect(failed.processingStatus).toBe('NOT_PROCESSED');
       expect(failed.errorDetail).toContain('no gift was created');
       expect(failed.errorDetail).not.toContain('Reconcile');
+    }
+    // Stored as not processed with the ready flag untouched, so the next
+    // processing run picks the rows up again.
+    const stored = mocks.persist.mock.calls.flatMap(([records]) => records);
+    expect(stored).toHaveLength(2);
+    for (const record of stored) {
+      expect(record.processingStatus).toBe('NOT_PROCESSED');
+      expect(record).not.toHaveProperty('giftReadyStatus');
     }
   });
 

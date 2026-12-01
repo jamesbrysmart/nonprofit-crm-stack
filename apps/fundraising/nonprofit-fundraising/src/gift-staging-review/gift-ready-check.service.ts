@@ -92,21 +92,29 @@ export const checkGiftStagingRowsReadiness = async (
           ? null
           : evaluations.get(row.id)?.giftReadyStatus ?? 'NEEDS_REVIEW';
 
-      if (row.giftReadyStatus === nextGiftReadyStatus && row.errorDetail === null) {
+      // A failed row's error is its recovery explanation; keep it until the
+      // row is reprocessed or reviewed.
+      const nextErrorDetail =
+        row.processingStatus === 'PROCESS_FAILED' ? row.errorDetail : null;
+
+      if (
+        row.giftReadyStatus === nextGiftReadyStatus &&
+        row.errorDetail === nextErrorDetail
+      ) {
         return null;
       }
 
       return {
         id: row.id,
         giftReadyStatus: nextGiftReadyStatus,
-        errorDetail: null,
+        errorDetail: nextErrorDetail,
       };
     })
     .filter(
       (writeback): writeback is {
         id: string;
         giftReadyStatus: GiftReadyStatus | null;
-        errorDetail: null;
+        errorDetail: string | null;
       } => writeback !== null,
     );
 
