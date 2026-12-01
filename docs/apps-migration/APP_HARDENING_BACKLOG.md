@@ -1,6 +1,6 @@
 # Twenty App Hardening Backlog
 
-Updated: 2026-10-26
+Updated: 2026-11-30
 Status: Working note
 Purpose: Track technical hardening for the current app. Marketplace sequencing, evidence and product boundaries are owned by [MARKETPLACE_READINESS.md](MARKETPLACE_READINESS.md).
 
@@ -14,6 +14,20 @@ This note is not a full findings report.
 The 13 October current-code review supersedes the May refactor order. Earlier notes below remain context only where current source still supports them; do not repeat already completed extractions or treat old `fix now` labels as release requirements.
 
 ## 1. Current Backlog Ordering
+
+### v1 priorities (agreed 2026-11-30)
+
+1. **Financial and data integrity:** the findings triaged in [§6.1](#61-v1-triage-agreed-2026-11-30), grouped by shared business rule rather than by intake route.
+2. **Rollup consolidation:** [ROLLUP_CONSOLIDATION_DESIGN.md](ROLLUP_CONSOLIDATION_DESIGN.md), with fundraising totals after refunds and before processing fees (D1).
+3. **Installation experience:** replace the unconditional post-install seed with optional, explicitly run sample data.
+4. **Fundraising home and native UI:** dashboard, task-focused views and sidebar folders.
+5. **Marketplace technical readiness and release preparation**, including the verification items in §6.1.
+
+Outside the core v1 critical path: the Gift Aid extension (return when there is demand), automatic processing of online one-off gifts (separate product discussion), and app SDK upgrades (only for a specific compatibility requirement or meaningful benefit; server and Cloud compatibility are validated separately).
+
+**Working principle:** where the same fundraising decision is made by several intake routes (New gift, staging and batch processing, Stripe and donation-form intake, imports), share one named rule that each route calls. Don't build a generic processing framework; share the specific decision, and state why when a route deliberately differs.
+
+### Earlier ordering (October, context only)
 
 1. Batch A implementation/unit checks complete: unclassified batch creation retries removed (R1), known recovery IDs retained, and claim pagination fixed (R2). Normal build/runtime validation remains.
 2. Validate the implemented Stripe replay protection (R3) against Twenty with concurrent deliveries.
@@ -457,3 +471,56 @@ and offline evidence and identify installed-app observations where available.
 | A refund can commit before its draft claim summary refreshes | Core saves the refund. The extension's record event then detaches the gift from its draft and refreshes totals. The installed rehearsal verified this sequence. [Extension gift processing](../../apps/fundraising/gift-aid/src/gift-aid/process-gifts.ts) | Verify retry and recovery for a late or failed summary refresh when Gift Aid work resumes. |
 | Authority of restricted callers on app routes needs verification | App-dev rejected signed-out donor lookup and refund requests with HTTP 403. This establishes authentication. Local Twenty source creates a delegated runtime token only when a triggering user is present, and uses the application token otherwise. The effective record permissions for a scoped API key on these routes have yet to be verified. [Route authentication](../../services/twenty-core/packages/twenty-server/src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/route-trigger.service.ts#L290) · [Token selection](../../services/twenty-core/packages/twenty-server/src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service.ts#L561) | Which user and API key roles may call read and write actions? Verify a restriction with dedicated fixtures in a disposable workspace and read back the records after a denied write. |
 | Gift Aid submission snapshots use live gift data | The extension validates current linked gifts when building the submission snapshot. An overlapping finalisation and refund produced a claim that submission validation blocked. [Extension hardening notes](../../apps/fundraising/gift-aid/SETUP.md#deferred-hardening) | Review operator recovery and which facts must be frozen at finalisation when Gift Aid work resumes. See the existing [freeze rules](../features/gift-aid-service-behaviour.md#7-freeze-rules). |
+
+### 6.1 v1 triage (agreed 2026-11-30)
+
+The findings above are grouped by the shared rule behind them. Several defects come from the same fundraising decision being implemented, or skipped, separately in each intake route. Fix each rule once and route every caller through it.
+
+#### Fix before v1
+
+**W1. Gift coding policy.** One rule for the coding a committed gift receives, used by New gift, staging and batch processing, Stripe recurring fulfilment, donation-form intake and coding corrections.
+
+- Precedence: explicit row or payment coding first; then resolved source evidence (an external source ID); then recurring agreement coding; then batch defaults. Each later source fills blanks only and never overrides an earlier one.
+- Fund: an explicit fund wins; otherwise the default fund of the appeal, reached directly or through the appeal source's appeal. No tracking of deliberately cleared fields.
+- Fundraiser credit: derived consistently from the linked appeal source; manually entered soft credit is preserved and never replaced by derivation.
+- Resolves: batch defaults overriding provider attribution; the appeal source hiding the parent appeal's default fund; external source matching and batch defaults omitting fundraiser credit; a coding correction replacing explicit soft credit; matched Stripe recurring gifts omitting agreement coding.
+- Today the appeal default-fund rule exists separately in at least five places (`gift-coding.ts`, `batch-processing.executor.support.ts`, `gift-staging-review.actions.ts`, `appeal-source-processing-resolution.ts` and the donation-form checkout), batch processing doesn't call the shared `deriveFundraiserSoftCreditSelection`, and no route inherits agreement coding.
+
+**W2. Commit preconditions.** One set of checks that every route applies before its first write.
+
+- Payment confirmed: the shared processability gate treats a missing payment state as "no payment required", so a loader that omits the field passes a failed payment. Make processing loaders request the same field set, and let the gate distinguish an unloaded state from a staging row that genuinely has no payment.
+- A linked recurring agreement belongs to the gift's donor; refuse a mismatch before writing. No route currently checks this.
+- Company and Opportunity combinations are validated before any record is created.
+- Resolves: a single staged row committing a failed payment; manual entry advancing another donor's agreement; a refused Opportunity payment leaving behind a new Company.
+
+**W3. Recurring payment recording.** Each recurring payment becomes its own payment record and committed gift, through the same path for agreements created manually, through Stripe or by donation forms.
+
+- Fix monthly giving on donation forms rather than disabling it: a later invoice must not reuse or overwrite the initial staging row.
+- Renewal coding comes from W1, and the shared `advanceRecurringAgreementExpectation` schedule update is kept.
+- Resolves: recurring donation-form invoices reusing the initial staging row.
+
+**W4. Staging recovery details.**
+
+- Keep failure and recovery details on a staging row until it is resolved; readiness checks must not erase them.
+- Rate-limit refusals: correct the "safe to process again" message, and make a confirmed pre-write refusal eligible for a safe retry if that stays small. Automatic retries (added 2026-11-22) make this rarer.
+
+**Cheap usability fix (not a blocker):** New gift's duplicate warning should show a committed gift once, without its own `PROCESSED` staging row.
+
+#### Product decisions still open
+
+- **Opportunity payments in other currencies:** review against the reporting-currency model before agreeing a solution. That model keeps commitments (agreements, grant awards) in their own currency, totals gifts by reporting value, and avoids cross-currency aggregates; see the [rollup design](ROLLUP_CONSOLIDATION_DESIGN.md) and [§2.9](#29-currency-defaults-on-app-owned-fields-platform-limitation).
+- **Refunds and recurring schedules:** a refund doesn't necessarily mean another payment is expected, so automatic reopening or rewinding is not agreed. Review with the recurring agreement model and the rollup refund decision (D1).
+- **D1 details:** fundraising totals after refunds, before processing fees. Settle partial refunds and which period a refund affects during rollup consolidation.
+
+#### Verify during Marketplace readiness
+
+- Effective permissions of restricted users and scoped API keys on app routes (read and write, with denied-write read-back).
+- Stripe replay protection (R3) with concurrent real deliveries.
+- A full integration lifecycle run (R4) on a verified disposable workspace.
+- App compatibility with the current Twenty Cloud server, without changing the app SDK pins unless a concrete need appears.
+
+#### Deferred
+
+- A recurring gift committing before its schedule advances: needs a lost create response and a failed schedule write together. Document it; nightly reconciliation is a sensible later home for repair.
+- Reassigning a paid Opportunity separates the award from its receipts: rare, and preserving donor history is arguably correct. Document the behaviour.
+- The two Gift Aid findings (draft claim refresh after a refund; live data in submission snapshots): extension work, outside the core v1 critical path.
