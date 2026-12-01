@@ -617,6 +617,14 @@ const buildProviderRecurringAgreementName = (row: BatchProcessingRow) => {
   return row.name;
 };
 
+const connectIfPresent = (relation: string, id: unknown) => {
+  const normalizedId = normalizeString(id as string | undefined);
+
+  return normalizedId === ''
+    ? {}
+    : { [relation]: { connect: { where: { id: normalizedId } } } };
+};
+
 const createProviderBackedRecurringAgreement = async ({
   client,
   row,
@@ -685,6 +693,11 @@ const createProviderBackedRecurringAgreement = async ({
               },
             },
           },
+          // The agreement keeps the first gift's coding, so later payments
+          // inherit it under the shared gift coding policy.
+          ...connectIfPresent('appeal', payload.appealId),
+          ...connectIfPresent('appealSource', payload.appealSourceId),
+          ...connectIfPresent('fund', payload.fundId),
         },
       },
       id: true,

@@ -22,6 +22,8 @@ import {
   getStripePaymentEconomicsRetriever,
   getSubscriptionIntervalEvidence,
 } from 'src/stripe/stripe-one-off-staging';
+import { toAmountMicros, toCurrencyCode } from 'src/stripe/stripe-intake-utils';
+import { recordStripeRecurringRenewal } from 'src/stripe/stripe-recurring-renewal';
 import { normalizeString } from 'src/utils/normalize-string';
 
 type DonationFormGiftStagingLocator = {
@@ -390,17 +392,6 @@ export const updateStripeDonationFormRecurringInvoicePaymentGiftStagingWithDepen
       providerAgreementId,
     });
 
-    if (!existingGiftStaging) {
-      return {
-        updated: false,
-        reason: 'MISSING_PREPAYMENT_GIFT_STAGING',
-        sourceFingerprint:
-          sourceFingerprint !== '' ? sourceFingerprint : providerAgreementId,
-        externalId,
-        providerEventId,
-      };
-    }
-
     const paymentIntentId = getStripeObjectId(
       invoicePaymentForEconomics.payment?.payment_intent,
     );
@@ -460,6 +451,53 @@ export const updateStripeDonationFormRecurringInvoicePaymentGiftStagingWithDepen
           : {}),
       },
     };
+
+    // Only a subscription's first invoice confirms the row created at
+    // checkout; each later invoice is recorded as its own payment.
+    const billingReason = normalizeString(invoiceForCorrelation.billing_reason);
+    const confirmedInvoiceId = existingGiftStaging?.rawProviderEvidence?.invoiceId;
+    const isRenewal =
+      billingReason !== ''
+        ? billingReason !== 'subscription_create'
+        : typeof confirmedInvoiceId === 'string' && confirmedInvoiceId !== invoiceId;
+
+    if (isRenewal) {
+      const renewal = await recordStripeRecurringRenewal(client, {
+        providerAgreementId,
+        firstPaymentGiftStagingId: existingGiftStaging?.id ?? null,
+        payment: {
+          eventId: providerEventId,
+          externalId,
+          giftDate: formatUnixDate(event.created ?? Math.floor(Date.now() / 1000)),
+          amountMicros: toAmountMicros(invoicePaymentForEconomics.amount_paid),
+          currencyCode: toCurrencyCode(invoicePaymentForEconomics.currency),
+          providerPaymentId: paymentIntentId ?? null,
+          donorEmail: invoiceForCorrelation.customer_email,
+          economics: paymentEconomics,
+        },
+        rawProviderEvidence: webhookProviderEvidence,
+      });
+
+      return {
+        updated: false,
+        reason: 'RECURRING_RENEWAL',
+        renewal,
+        sourceFingerprint: providerEventId,
+        externalId,
+        providerEventId,
+      };
+    }
+
+    if (!existingGiftStaging) {
+      return {
+        updated: false,
+        reason: 'MISSING_PREPAYMENT_GIFT_STAGING',
+        sourceFingerprint:
+          sourceFingerprint !== '' ? sourceFingerprint : providerAgreementId,
+        externalId,
+        providerEventId,
+      };
+    }
 
     await updateDonationFormGiftStagingRecord({
       client,

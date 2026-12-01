@@ -90,6 +90,21 @@ export const publicStripeWebhookHandler = async (
     );
   }
 
+  if (
+    result.action === 'RECORD_RECURRING_RENEWAL' &&
+    result.result.renewal.recordedAs === 'NOT_RECORDED'
+  ) {
+    console.error(
+      JSON.stringify({
+        event: 'stripe_webhook_unrecorded_recurring_renewal',
+        eventId: verification.eventId,
+        eventType: verification.eventType,
+        invoicePaymentId: result.result.externalId,
+        reason: result.result.renewal.reason,
+      }),
+    );
+  }
+
   console.log(
     JSON.stringify({
       event: 'stripe_webhook_processed',

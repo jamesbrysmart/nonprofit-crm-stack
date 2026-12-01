@@ -49,6 +49,13 @@ export type StripeEventRoutingResult =
       result: StripeDonationFormGiftStagingUpdateResult;
     }
   | {
+      action: 'RECORD_RECURRING_RENEWAL';
+      result: Extract<
+        StripeDonationFormGiftStagingUpdateResult,
+        { reason: 'RECURRING_RENEWAL' }
+      >;
+    }
+  | {
       action: 'CREATE_RECURRING_GIFT';
       result: StripeRecurringFulfillmentResult;
     }
@@ -109,6 +116,10 @@ export const routeTrustedStripeEvent = async (
         client,
         event as StripeInvoicePaymentPaidEvent,
       );
+
+    if (!result.updated && result.reason === 'RECURRING_RENEWAL') {
+      return { action: 'RECORD_RECURRING_RENEWAL', result };
+    }
 
     return {
       action: result.updated

@@ -500,6 +500,7 @@ The findings above are grouped by the shared rule behind them. Several defects c
 - Fix monthly giving on donation forms rather than disabling it: a later invoice must not reuse or overwrite the initial staging row.
 - Renewal coding comes from W1, and the shared `advanceRecurringAgreementExpectation` schedule update is kept.
 - Resolves: recurring donation-form invoices reusing the initial staging row.
+- **Done 2026-12-01.** The gap was wider than donation forms: every `invoice_payment.paid` went to the donation-form handler, so renewals of other Stripe subscriptions were dropped too. Stripe's `billing_reason` now separates a subscription's first invoice, which still confirms the checkout row, from later payments. Each later payment is recorded through `recordStripeRecurringRenewal`. With an agreement for the subscription, it becomes its own gift through `recordStripeRecurringPaymentGift`, the path checkout renewals also use, with W1 coding, payment economics, replay protection and the schedule advance. Before an agreement exists, it becomes its own staging row copied from the first payment's row; processing then links it to the subscription's agreement. An agreement created from a first payment takes that gift's coding. A renewal that cannot be recorded logs `stripe_webhook_unrecorded_recurring_renewal`.
 
 **W4. Staging recovery details.**
 

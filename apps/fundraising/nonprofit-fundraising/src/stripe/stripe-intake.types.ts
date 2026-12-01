@@ -1,3 +1,4 @@
+import type { StripeRecurringRenewalResult } from 'src/stripe/stripe-recurring-renewal';
 import type {
   GiftAidCaptureInput,
   MailingAddressEvidence,
@@ -73,6 +74,8 @@ export type StripeCheckoutSession = {
 
 export type StripeInvoiceObject = {
   id?: string | null;
+  // 'subscription_create' marks a subscription's first invoice.
+  billing_reason?: string | null;
   currency?: string | null;
   total?: number | null;
   customer?: string | { id?: string | null } | null;
@@ -236,6 +239,14 @@ export type StripeDonationFormGiftStagingUpdateResult =
   | {
       updated: false;
       reason: 'MISSING_PREPAYMENT_GIFT_STAGING';
+      sourceFingerprint: string;
+      externalId: string;
+      providerEventId: string;
+    }
+  | {
+      updated: false;
+      reason: 'RECURRING_RENEWAL';
+      renewal: StripeRecurringRenewalResult;
       sourceFingerprint: string;
       externalId: string;
       providerEventId: string;

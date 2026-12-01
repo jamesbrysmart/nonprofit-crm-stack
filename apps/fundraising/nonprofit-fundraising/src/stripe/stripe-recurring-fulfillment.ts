@@ -26,6 +26,7 @@ import {
   deriveFundraiserSoftCreditSelection,
   loadAppealSourceFundraisersById,
 } from 'src/soft-credits/fundraiser-soft-credit';
+import type { StripePaymentEconomicsEvidence } from 'src/stripe/stripe-intake.types';
 import { normalizeString } from 'src/utils/normalize-string';
 
 const STRIPE_PROVIDER = 'STRIPE';
@@ -54,7 +55,7 @@ export type StripeRecurringCheckoutSessionCompletedEvent = {
   } | null;
 };
 
-type MatchedRecurringAgreement = {
+export type MatchedRecurringAgreement = {
   id: string;
   name: string | null;
   providerAgreementId: string | null;
@@ -223,7 +224,7 @@ const findGiftBySourceFingerprint = async (
   return typeof giftId === 'string' && giftId !== '' ? giftId : null;
 };
 
-const findRecurringAgreementByStripeSubscription = async (
+export const findRecurringAgreementByStripeSubscription = async (
   client: CoreApiClient,
   stripeSubscriptionId: string,
 ): Promise<MatchedRecurringAgreement | null> => {
@@ -311,38 +312,24 @@ const resolveRenewalCoding = async (
   return { coding, softCredit };
 };
 
-export const createStripeRecurringGiftForConfidentMatch = async (
+export type StripeRecurringPayment = {
+  eventId: string;
+  externalId: string;
+  giftDate: string;
+  amountMicros: number;
+  currencyCode: string;
+  providerPaymentId: string | null;
+  donorEmail?: string | null;
+  economics?: StripePaymentEconomicsEvidence | null;
+};
+
+// Records one Stripe subscription payment as a gift on its matched agreement.
+// The first checkout and every later invoice payment use this one path.
+export const recordStripeRecurringPaymentGift = async (
   client: CoreApiClient,
-  event: StripeRecurringCheckoutSessionCompletedEvent,
+  agreement: MatchedRecurringAgreement,
+  payment: StripeRecurringPayment,
 ): Promise<StripeRecurringFulfillmentResult> => {
-  const { eventId, session, externalId, giftDate } = getEventParts(event);
-  const providerAgreementId = getStripeObjectId(session.subscription);
-
-  if (!providerAgreementId) {
-    return {
-      created: false,
-      reason: 'NO_STRIPE_SUBSCRIPTION',
-      sourceFingerprint: eventId,
-      externalId,
-      providerAgreementId: null,
-    };
-  }
-
-  const agreement = await findRecurringAgreementByStripeSubscription(
-    client,
-    providerAgreementId,
-  );
-
-  if (!agreement) {
-    return {
-      created: false,
-      reason: 'NO_CONFIDENT_RECURRING_AGREEMENT_MATCH',
-      sourceFingerprint: eventId,
-      externalId,
-      providerAgreementId,
-    };
-  }
-
   const donorId = normalizeString(agreement.person?.id);
   const donorFirstName = normalizeString(agreement.person?.name?.firstName);
   const donorLastName = normalizeString(agreement.person?.name?.lastName);
@@ -351,22 +338,23 @@ export const createStripeRecurringGiftForConfidentMatch = async (
     return {
       created: false,
       reason: 'MATCHED_AGREEMENT_MISSING_DONOR',
-      sourceFingerprint: eventId,
-      externalId,
-      providerAgreementId,
+      sourceFingerprint: payment.eventId,
+      externalId: payment.externalId,
+      providerAgreementId: agreement.providerAgreementId,
     };
   }
 
   const { coding, softCredit } = await resolveRenewalCoding(client, agreement);
+
+  const { eventId, externalId, giftDate, amountMicros, currencyCode } = payment;
+  const providerPaymentId = payment.providerPaymentId;
+  const economics = payment.economics ?? null;
 
   const record = await createStripeEventRecord({
     eventId,
     recordType: 'gift',
     findExisting: () => findGiftBySourceFingerprint(client, eventId),
     createRecord: async (id) => {
-      const providerPaymentId = getStripeObjectId(session.payment_intent);
-      const amountMicros = toAmountMicros(session.amount_total);
-      const currencyCode = toCurrencyCode(session.currency);
       const donorName = `${donorFirstName} ${donorLastName}`.trim();
       const result = await client.mutation({
         createGift: {
@@ -381,15 +369,26 @@ export const createStripeRecurringGiftForConfidentMatch = async (
                 giftDate,
               }),
               ...withGiftReportingValue(
-                { amount: { currencyCode, amountMicros } },
+                {
+                  amount: { currencyCode, amountMicros },
+                  ...(economics?.grossPaymentAmount
+                    ? { grossPaymentAmount: economics.grossPaymentAmount }
+                    : {}),
+                },
                 null,
                 getReportingCurrencyCode(),
               ),
+              ...(economics?.processingFeeAmount
+                ? { processingFeeAmount: economics.processingFeeAmount }
+                : {}),
+              ...(economics?.netReceivedAmount
+                ? { netReceivedAmount: economics.netReceivedAmount }
+                : {}),
               giftDate,
               donorFirstName,
               donorLastName,
               donorEmail:
-                normalizeString(session.customer_details?.email) ||
+                normalizeString(payment.donorEmail) ||
                 normalizeString(agreement.person?.emails?.primaryEmail) ||
                 null,
               paymentType: 'CARD',
@@ -445,9 +444,9 @@ export const createStripeRecurringGiftForConfidentMatch = async (
       reason: 'DUPLICATE_SOURCE_FINGERPRINT',
       giftId: record.id,
       recurringAgreementId: agreement.id,
-      sourceFingerprint: eventId,
-      externalId,
-      providerAgreementId,
+      sourceFingerprint: payment.eventId,
+      externalId: payment.externalId,
+      providerAgreementId: agreement.providerAgreementId,
     };
   }
   const giftId = record.id;
@@ -476,6 +475,49 @@ export const createStripeRecurringGiftForConfidentMatch = async (
     externalId,
     nextExpectedAt,
   };
+};
+
+export const createStripeRecurringGiftForConfidentMatch = async (
+  client: CoreApiClient,
+  event: StripeRecurringCheckoutSessionCompletedEvent,
+): Promise<StripeRecurringFulfillmentResult> => {
+  const { eventId, session, externalId, giftDate } = getEventParts(event);
+  const providerAgreementId = getStripeObjectId(session.subscription);
+
+  if (!providerAgreementId) {
+    return {
+      created: false,
+      reason: 'NO_STRIPE_SUBSCRIPTION',
+      sourceFingerprint: eventId,
+      externalId,
+      providerAgreementId: null,
+    };
+  }
+
+  const agreement = await findRecurringAgreementByStripeSubscription(
+    client,
+    providerAgreementId,
+  );
+
+  if (!agreement) {
+    return {
+      created: false,
+      reason: 'NO_CONFIDENT_RECURRING_AGREEMENT_MATCH',
+      sourceFingerprint: eventId,
+      externalId,
+      providerAgreementId,
+    };
+  }
+
+  return recordStripeRecurringPaymentGift(client, agreement, {
+    eventId,
+    externalId,
+    giftDate,
+    amountMicros: toAmountMicros(session.amount_total),
+    currencyCode: toCurrencyCode(session.currency),
+    providerPaymentId: getStripeObjectId(session.payment_intent),
+    donorEmail: session.customer_details?.email,
+  });
 };
 
 export const createStripeRecurringGiftStagingForReview = async (
