@@ -109,6 +109,49 @@ describe('fundraiser soft credit derivation', () => {
     });
   });
 
+  it('8: keeps manually recorded credit when the source has a fundraiser', () => {
+    const resolved = deriveFundraiserSoftCreditSelection({
+      currentSoftCredit: {
+        softCreditPersonId: 'john',
+        softCreditCompanyId: '',
+        softCreditType: 'INTRODUCER',
+      },
+      requestedSoftCreditSelection: { mode: 'unchanged' },
+      nextAppealSourceFundraiser: {
+        fundraiserPersonId: 'sarah',
+        fundraiserCompanyId: '',
+      },
+    });
+
+    expect(resolved).toEqual({ mode: 'unchanged' });
+  });
+
+  it('9: moves derived credit to the new source’s fundraiser on a correction', () => {
+    const resolved = deriveFundraiserSoftCreditSelection({
+      currentSoftCredit: {
+        softCreditPersonId: 'sarah',
+        softCreditCompanyId: '',
+        softCreditType: 'FUNDRAISER',
+      },
+      currentAppealSourceFundraiser: {
+        fundraiserPersonId: 'sarah',
+        fundraiserCompanyId: '',
+      },
+      requestedSoftCreditSelection: { mode: 'unchanged' },
+      nextAppealSourceFundraiser: {
+        fundraiserPersonId: 'tom',
+        fundraiserCompanyId: '',
+      },
+    });
+
+    expect(resolved).toEqual({
+      mode: 'set',
+      softCreditPersonId: 'tom',
+      softCreditCompanyId: '',
+      softCreditType: 'FUNDRAISER',
+    });
+  });
+
   it('recognises when a FUNDRAISER soft credit is derived from an appeal source company fundraiser', () => {
     expect(
       isFundraiserSoftCreditDerivedFromAppealSource({

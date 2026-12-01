@@ -153,6 +153,9 @@ export type BatchProcessingRow = {
   recurringAgreement: {
     id: string;
     person?: { id: string } | null;
+    appeal?: { id: string } | null;
+    appealSource?: { id: string } | null;
+    fund?: { id: string } | null;
   } | null;
   committedGift: {
     id: string;
@@ -174,6 +177,12 @@ export type BatchGiftCodingRow = {
     appeal?: {
       id?: string | null;
     } | null;
+  } | null;
+  appealSourceExternalId?: string | null;
+  recurringAgreement?: {
+    appeal?: { id: string } | null;
+    appealSource?: { id: string } | null;
+    fund?: { id: string } | null;
   } | null;
 };
 

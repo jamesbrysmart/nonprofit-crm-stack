@@ -9,9 +9,14 @@ import { buildGiftAidIntake } from 'src/gift-aid/gift-aid-intake';
 import { isRecurringAgreementForDonor } from 'src/recurring/recurring.model';
 import {
   advanceRecurringAgreementExpectation,
-  loadRecurringAgreementHolder,
+  loadRecurringAgreementForGift,
 } from 'src/recurring/recurring.service';
 import { resolveAppealSourceSelection } from 'src/appeal-sources/appeal-source-integrity';
+import {
+  loadGiftCodingLookups,
+  resolveGiftCoding,
+  type GiftCodingCandidate,
+} from 'src/gift-coding/gift-coding-policy';
 import { resolveSoftCreditSelection } from 'src/soft-credits/soft-credit-integrity';
 import {
   deriveFundraiserSoftCreditSelection,
@@ -39,58 +44,37 @@ import { getReportingCurrencyCode } from 'src/reporting-currency/reporting-curre
 import { normalizeString } from 'src/utils/normalize-string';
 import { createCoreApiClient } from 'src/core-api/rate-limit-retry';
 
-const resolveAppealAndFundSelection = async (
+// The operator's selection comes first, then the linked agreement's coding,
+// under the shared gift coding policy.
+const resolveManualGiftCoding = async (
   client: CoreApiClient,
   body: ManualGiftEntryRequest,
+  agreementCoding: GiftCodingCandidate | null,
 ) => {
-  const selectedAppealSourceId = normalizeString(body.selectedAppealSourceId);
-  const {
-    appealId,
-    appealDefaultFundId,
-    appealSourceId,
-  } = await resolveAppealSourceSelection({
+  // Refuses a selected source that belongs to another appeal.
+  const selection = await resolveAppealSourceSelection({
     client,
     appealId: normalizeString(body.selectedAppealId),
-    appealSourceId: selectedAppealSourceId,
+    appealSourceId: normalizeString(body.selectedAppealSourceId),
   });
-  let fundId = normalizeString(body.selectedFundId);
-
-  if (fundId === '' && appealDefaultFundId !== '') {
-    fundId = appealDefaultFundId;
-  }
-
-  if (appealId !== '' && fundId === '' && appealSourceId === '') {
-    const result = await client.query({
-      appeal: {
-        __args: {
-          filter: {
-            id: { eq: appealId },
-          },
-        },
-        id: true,
-        defaultFund: {
-          id: true,
-        },
-      },
-    });
-
-    const resolvedAppeal = extractQueryRecord<{
-      id?: string | null;
-      defaultFund?: { id?: string | null } | null;
-    }>(result, 'appeal');
-
-    if (!resolvedAppeal?.id) {
-      throw new Error('Selected appeal was not found');
-    }
-
-    fundId = normalizeString(resolvedAppeal.defaultFund?.id);
-  }
-
-  return {
-    appealId,
-    appealSourceId,
-    fundId,
+  const operatorCoding: GiftCodingCandidate = {
+    appealId: selection.appealId,
+    appealSourceId: selection.appealSourceId,
+    fundId: normalizeString(body.selectedFundId),
   };
+  const candidates = agreementCoding
+    ? [operatorCoding, agreementCoding]
+    : [operatorCoding];
+  const lookups = await loadGiftCodingLookups(client, candidates);
+
+  if (
+    selection.appealId !== '' &&
+    !lookups.defaultFundIdByAppealId.has(selection.appealId)
+  ) {
+    throw new Error('Selected appeal was not found');
+  }
+
+  return resolveGiftCoding({ specific: candidates }, lookups);
 };
 
 const ensurePersonForManualGift = async (
@@ -264,10 +248,10 @@ const validateRecurringAgreementDonor = async (
   },
 ) => {
   if (args.recurringAgreementId === '') {
-    return;
+    return null;
   }
 
-  const agreement = await loadRecurringAgreementHolder(
+  const agreement = await loadRecurringAgreementForGift(
     client,
     args.recurringAgreementId,
   );
@@ -286,6 +270,8 @@ const validateRecurringAgreementDonor = async (
       'Selected recurring agreement belongs to a different donor',
     );
   }
+
+  return agreement;
 };
 
 export const createManualGiftHandler = async (
@@ -315,12 +301,15 @@ export const createManualGiftHandler = async (
       'Anonymous donor gifts cannot be linked to recurring agreements',
     );
   }
-  await validateRecurringAgreementDonor(client, {
+  const agreement = await validateRecurringAgreementDonor(client, {
     recurringAgreementId,
     donorId: existingDonorId,
   });
-  const { appealId, appealSourceId, fundId } =
-    await resolveAppealAndFundSelection(client, body);
+  const { appealId, appealSourceId, fundId } = await resolveManualGiftCoding(
+    client,
+    body,
+    agreement?.coding ?? null,
+  );
   const softCreditSelection = resolveSoftCreditSelection({
     softCreditPersonId: body.selectedSoftCreditPersonId,
     softCreditCompanyId: body.selectedSoftCreditCompanyId,

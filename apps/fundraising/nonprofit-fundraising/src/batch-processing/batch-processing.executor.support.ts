@@ -250,12 +250,11 @@ const buildGiftPayloadWithoutReporting = (row: BatchProcessingRow) => {
   const isAnonymousDonor = row.isAnonymousDonor === true;
   const giftDate = normalizeString(row.giftDate);
   const paymentType = normalizeGiftPaymentType(row.paymentType);
-  const explicitFundId = normalizeString(row.fund?.id);
+  // Coding arrives resolved by the shared gift coding policy.
+  const fundId = normalizeString(row.fund?.id);
   const appealId = normalizeString(row.appeal?.id);
   const appealSourceId = normalizeString(row.appealSource?.id);
   const appealSourceAppealId = normalizeString(row.appealSource?.appeal?.id);
-  const defaultFundId = normalizeString(row.appeal?.defaultFund?.id);
-  const fundId = explicitFundId !== '' ? explicitFundId : defaultFundId;
   const softCreditSelection = resolveSoftCreditSelection({
     softCreditPersonId: normalizeString(row.softCreditPerson?.id),
     softCreditCompanyId: normalizeString(row.softCreditCompany?.id),

@@ -157,18 +157,22 @@ export const deriveFundraiserSoftCreditSelection = ({
   const normalizedNextAppealSourceFundraiser =
     nextAppealSourceFundraiser ?? EMPTY_APPEAL_SOURCE_FUNDRAISER;
 
+  const isCurrentCreditDerived = isFundraiserSoftCreditDerivedFromAppealSource({
+    softCredit: currentSoftCredit,
+    appealSourceFundraiser: normalizedCurrentAppealSourceFundraiser,
+  });
+  const hasCurrentCredit =
+    normalizeString(currentSoftCredit.softCreditPersonId) !== '' ||
+    normalizeString(currentSoftCredit.softCreditCompanyId) !== '';
+
+  // Credit someone recorded by hand is never replaced by derivation.
   if (hasLinkedFundraiser(normalizedNextAppealSourceFundraiser)) {
-    return buildFundraiserSoftCreditSelection(
-      normalizedNextAppealSourceFundraiser,
-    );
+    return !hasCurrentCredit || isCurrentCreditDerived
+      ? buildFundraiserSoftCreditSelection(normalizedNextAppealSourceFundraiser)
+      : requestedSoftCreditSelection;
   }
 
-  if (
-    isFundraiserSoftCreditDerivedFromAppealSource({
-      softCredit: currentSoftCredit,
-      appealSourceFundraiser: normalizedCurrentAppealSourceFundraiser,
-    })
-  ) {
+  if (isCurrentCreditDerived) {
     return {
       mode: 'clear',
       softCreditPersonId: '',

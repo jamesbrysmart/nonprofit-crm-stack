@@ -142,6 +142,15 @@ export const GIFT_STAGING_PROCESSING_ROW_SELECTION = {
     person: {
       id: true,
     },
+    appeal: {
+      id: true,
+    },
+    appealSource: {
+      id: true,
+    },
+    fund: {
+      id: true,
+    },
   },
   committedGift: {
     id: true,
@@ -246,6 +255,18 @@ export const loadBatchGiftCodingContext = async (
             appealSource: {
               id: true,
               appeal: {
+                id: true,
+              },
+            },
+            appealSourceExternalId: true,
+            recurringAgreement: {
+              appeal: {
+                id: true,
+              },
+              appealSource: {
+                id: true,
+              },
+              fund: {
                 id: true,
               },
             },

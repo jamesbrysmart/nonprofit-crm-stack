@@ -18,6 +18,14 @@ import {
   getDefaultCurrencyCode,
   getReportingCurrencyCode,
 } from 'src/reporting-currency/reporting-currency';
+import {
+  loadGiftCodingLookups,
+  resolveGiftCoding,
+} from 'src/gift-coding/gift-coding-policy';
+import {
+  deriveFundraiserSoftCreditSelection,
+  loadAppealSourceFundraisersById,
+} from 'src/soft-credits/fundraiser-soft-credit';
 import { normalizeString } from 'src/utils/normalize-string';
 
 const STRIPE_PROVIDER = 'STRIPE';
@@ -50,6 +58,9 @@ type MatchedRecurringAgreement = {
   id: string;
   name: string | null;
   providerAgreementId: string | null;
+  appeal?: { id: string } | null;
+  appealSource?: { id: string } | null;
+  fund?: { id: string } | null;
   person: {
     id: string;
     name?: {
@@ -240,6 +251,9 @@ const findRecurringAgreementByStripeSubscription = async (
           id: true,
           name: true,
           providerAgreementId: true,
+          appeal: { id: true },
+          appealSource: { id: true },
+          fund: { id: true },
           person: {
             id: true,
             name: {
@@ -261,6 +275,40 @@ const findRecurringAgreementByStripeSubscription = async (
       'recurringAgreements',
     )[0] ?? null
   );
+};
+
+const connectIfSet = (relation: string, id: string) =>
+  id === '' ? {} : { [relation]: { connect: { where: { id } } } };
+
+// A renewal carries no coding of its own, so it takes the agreement's coding
+// and fundraiser credit under the shared gift coding policy.
+const resolveRenewalCoding = async (
+  client: CoreApiClient,
+  agreement: MatchedRecurringAgreement,
+) => {
+  const agreementCoding = {
+    appealId: agreement.appeal?.id,
+    appealSourceId: agreement.appealSource?.id,
+    fundId: agreement.fund?.id,
+  };
+  const coding = resolveGiftCoding(
+    { specific: [agreementCoding] },
+    await loadGiftCodingLookups(client, [agreementCoding]),
+  );
+  const fundraisers = await loadAppealSourceFundraisersById(client, [
+    coding.appealSourceId,
+  ]);
+  const softCredit = deriveFundraiserSoftCreditSelection({
+    currentSoftCredit: {
+      softCreditPersonId: '',
+      softCreditCompanyId: '',
+      softCreditType: '',
+    },
+    nextAppealSourceFundraiser: fundraisers[coding.appealSourceId],
+    requestedSoftCreditSelection: { mode: 'unchanged' },
+  });
+
+  return { coding, softCredit };
 };
 
 export const createStripeRecurringGiftForConfidentMatch = async (
@@ -308,6 +356,8 @@ export const createStripeRecurringGiftForConfidentMatch = async (
       providerAgreementId,
     };
   }
+
+  const { coding, softCredit } = await resolveRenewalCoding(client, agreement);
 
   const record = await createStripeEventRecord({
     eventId,
@@ -361,6 +411,16 @@ export const createStripeRecurringGiftForConfidentMatch = async (
                   },
                 },
               },
+              ...connectIfSet('appeal', coding.appealId),
+              ...connectIfSet('appealSource', coding.appealSourceId),
+              ...connectIfSet('fund', coding.fundId),
+              ...(softCredit.mode === 'set'
+                ? {
+                    ...connectIfSet('softCreditPerson', softCredit.softCreditPersonId),
+                    ...connectIfSet('softCreditCompany', softCredit.softCreditCompanyId),
+                    softCreditType: softCredit.softCreditType,
+                  }
+                : {}),
             },
           },
           id: true,

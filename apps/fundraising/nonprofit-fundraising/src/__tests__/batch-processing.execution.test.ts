@@ -157,14 +157,10 @@ it('commits eligible rows with their financial values and resolved coding', asyn
   vi.stubEnv('REPORTING_CURRENCY', 'GBP');
   mocks.query.mockResolvedValue({
     appealSources: {
-      edges: [
-        {
-          node: {
-            id: 'source_1',
-            appeal: { id: 'appeal_1', defaultFund: { id: 'fund_1' } },
-          },
-        },
-      ],
+      edges: [{ node: { id: 'source_1', appeal: { id: 'appeal_1' } } }],
+    },
+    appeals: {
+      edges: [{ node: { id: 'appeal_1', defaultFund: { id: 'fund_1' } } }],
     },
   });
   mocks.post.mockResolvedValueOnce({

@@ -6,9 +6,6 @@ type AppealSourceLookupRecord = {
   name?: string | null;
   appeal?: {
     id?: string | null;
-    defaultFund?: {
-      id?: string | null;
-    } | null;
   } | null;
 };
 
@@ -29,9 +26,6 @@ const loadAppealSourceById = async (
       name: true,
       appeal: {
         id: true,
-        defaultFund: {
-          id: true,
-        },
       },
     },
   });
@@ -55,7 +49,6 @@ export const resolveAppealSourceSelection = async ({
     return {
       appealId: normalizedAppealId,
       appealSourceId: '',
-      appealDefaultFundId: '',
     };
   }
 
@@ -83,8 +76,5 @@ export const resolveAppealSourceSelection = async ({
   return {
     appealId: normalizedAppealId === '' ? parentAppealId : normalizedAppealId,
     appealSourceId: normalizedAppealSourceId,
-    appealDefaultFundId: normalizeString(
-      appealSource.appeal?.defaultFund?.id,
-    ),
   };
 };

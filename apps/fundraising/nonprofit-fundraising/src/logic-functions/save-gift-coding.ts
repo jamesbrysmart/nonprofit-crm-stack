@@ -1,6 +1,7 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction, type RoutePayload } from 'twenty-sdk/define';
 import { resolveAppealSourceSelection } from 'src/appeal-sources/appeal-source-integrity';
+import { resolveCorrectedGiftCoding } from 'src/gift-coding/gift-coding-policy';
 import { resolveSoftCreditSelection } from 'src/soft-credits/soft-credit-integrity';
 import {
   deriveFundraiserSoftCreditSelection,
@@ -89,14 +90,21 @@ const handler = async (
     throw new Error('Gift not found');
   }
 
-  const {
-    appealId,
-    appealSourceId,
-    appealDefaultFundId,
-  } = await resolveAppealSourceSelection({
+  const selection = await resolveAppealSourceSelection({
     client,
     appealId: inputAppealId,
     appealSourceId: inputAppealSourceId,
+  });
+  const {
+    appealId,
+    appealSourceId,
+    fundId: nextFundId,
+  } = await resolveCorrectedGiftCoding(client, {
+    current: {
+      appealId: existing.appeal?.id,
+      appealSourceId: existing.appealSource?.id,
+    },
+    requested: { ...selection, fundId },
   });
   const appealSourceFundraisers = await loadAppealSourceFundraisersById(client, [
     existing.appealSource?.id ?? '',
@@ -113,7 +121,6 @@ const handler = async (
     nextAppealSourceFundraiser: appealSourceFundraisers[appealSourceId],
     requestedSoftCreditSelection: softCreditSelection,
   });
-  const nextFundId = fundId === '' ? appealDefaultFundId : fundId;
 
   await client.mutation({
     updateGift: {

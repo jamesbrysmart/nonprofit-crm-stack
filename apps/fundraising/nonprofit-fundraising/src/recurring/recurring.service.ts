@@ -271,10 +271,15 @@ export const loadRecurringAgreementPaymentHealthInput = async (
   );
 };
 
-export const loadRecurringAgreementHolder = async (
+// The agreement facts a new gift relies on: who holds it and how it is coded.
+export const loadRecurringAgreementForGift = async (
   client: CoreApiClient,
   recurringAgreementId: string,
-): Promise<{ id: string; donorId: string } | null> => {
+): Promise<{
+  id: string;
+  donorId: string;
+  coding: { appealId: string; appealSourceId: string; fundId: string };
+} | null> => {
   const result = await client.query({
     recurringAgreement: {
       __args: {
@@ -285,20 +290,32 @@ export const loadRecurringAgreementHolder = async (
         },
       },
       id: true,
-      person: {
-        id: true,
-      },
+      person: { id: true },
+      appeal: { id: true },
+      appealSource: { id: true },
+      fund: { id: true },
     },
   });
   const agreement = extractQueryRecord<{
     id?: string | null;
     person?: { id?: string | null } | null;
+    appeal?: { id?: string | null } | null;
+    appealSource?: { id?: string | null } | null;
+    fund?: { id?: string | null } | null;
   }>(result, 'recurringAgreement');
   const id = normalizeString(agreement?.id);
 
   return id === ''
     ? null
-    : { id, donorId: normalizeString(agreement?.person?.id) };
+    : {
+        id,
+        donorId: normalizeString(agreement?.person?.id),
+        coding: {
+          appealId: normalizeString(agreement?.appeal?.id),
+          appealSourceId: normalizeString(agreement?.appealSource?.id),
+          fundId: normalizeString(agreement?.fund?.id),
+        },
+      };
 };
 
 export const advanceRecurringAgreementExpectation = async (

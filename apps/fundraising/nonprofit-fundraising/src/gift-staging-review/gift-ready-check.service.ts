@@ -6,7 +6,7 @@ import {
   persistBatchRowWritebacks,
 } from 'src/batch-processing/batch-processing.executor';
 import { resolveAppealSourceExternalIdsForRows } from 'src/appeal-sources/appeal-source-external-id-resolution';
-import { resolveAppealSourceParentsForProcessing } from 'src/appeal-sources/appeal-source-processing-resolution';
+import { resolveCodingForProcessingRows } from 'src/gift-coding/processing-row-coding';
 import { classifyBatchPreflight } from 'src/batch-processing/batch-processing.preflight';
 import type { BatchProcessingRow } from 'src/batch-processing/batch-processing.types';
 import { persistGiftStagingBatchUpserts } from 'src/gift-staging/gift-staging-bulk-writeback';
@@ -161,9 +161,9 @@ export const processGiftStagingRows = async (
   let failedItems = 0;
 
   if (processableRows.length > 0) {
-    // One bulk lookup keeps appeal-source attribution deterministic without
-    // turning the high-volume gift create path into per-row relation reads.
-    const resolvedProcessableRows = await resolveAppealSourceParentsForProcessing(
+    // Coding and fundraiser credit are resolved in bulk, not per row, before
+    // the high-volume gift create path.
+    const resolvedProcessableRows = await resolveCodingForProcessingRows(
       client,
       processableRows,
     );
@@ -207,7 +207,7 @@ export const processSingleGiftStagingRow = async (
     };
   }
 
-  const [resolvedRow] = await resolveAppealSourceParentsForProcessing(client, [
+  const [resolvedRow] = await resolveCodingForProcessingRows(client, [
     row,
   ]);
 

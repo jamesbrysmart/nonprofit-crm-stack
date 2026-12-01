@@ -7,6 +7,7 @@ import {
   type GiftReadyStatus,
 } from './gift-ready-status';
 import { resolveAppealSourceSelection } from 'src/appeal-sources/appeal-source-integrity';
+import { resolveCorrectedGiftCoding } from 'src/gift-coding/gift-coding-policy';
 import { resolveSoftCreditSelection } from 'src/soft-credits/soft-credit-integrity';
 import {
   deriveFundraiserSoftCreditSelection,
@@ -331,6 +332,9 @@ export const saveGiftCoding = async (
         },
       },
       id: true,
+      appeal: {
+        id: true,
+      },
       appealSource: {
         id: true,
       },
@@ -346,6 +350,7 @@ export const saveGiftCoding = async (
   const currentGiftStaging = existing?.giftStaging as
     | {
         id?: string | null;
+        appeal?: { id?: string | null } | null;
         appealSource?: { id?: string | null } | null;
         softCreditPerson?: { id?: string | null } | null;
         softCreditCompany?: { id?: string | null } | null;
@@ -357,15 +362,21 @@ export const saveGiftCoding = async (
     throw new Error('Gift staging row not found');
   }
 
-  const {
-    appealId,
-    appealSourceId,
-    appealDefaultFundId,
-  } = await resolveAppealSourceSelection({
+  const selection = await resolveAppealSourceSelection({
     client,
     appealId: coding.appealId.trim(),
     appealSourceId: coding.appealSourceId.trim(),
   });
+  const { appealId, appealSourceId, fundId } = await resolveCorrectedGiftCoding(
+    client,
+    {
+      current: {
+        appealId: currentGiftStaging.appeal?.id,
+        appealSourceId: currentGiftStaging.appealSource?.id,
+      },
+      requested: { ...selection, fundId: coding.fundId },
+    },
+  );
   const softCreditSelection = resolveSoftCreditSelection({
     softCreditPersonId: coding.softCreditPersonId,
     softCreditCompanyId: coding.softCreditCompanyId,
@@ -387,7 +398,6 @@ export const saveGiftCoding = async (
     nextAppealSourceFundraiser: appealSourceFundraisers[appealSourceId],
     requestedSoftCreditSelection: softCreditSelection,
   });
-  const fundId = coding.fundId.trim() === '' ? appealDefaultFundId : coding.fundId.trim();
 
   return updateGiftStaging(recordId, {
     ...(appealId !== ''

@@ -8,6 +8,13 @@ import type {
   UpdateBatchGiftCodingResponse,
 } from 'src/batch-processing/batch-processing.types';
 import { persistGiftStagingBatchUpserts } from 'src/gift-staging/gift-staging-bulk-writeback';
+import {
+  loadGiftCodingLookups,
+  resolveGiftCoding,
+  type GiftCoding,
+  type GiftCodingCandidate,
+  type GiftCodingLookups,
+} from 'src/gift-coding/gift-coding-policy';
 import { normalizeString } from 'src/utils/normalize-string';
 import { createCoreApiClient } from 'src/core-api/rate-limit-retry';
 
@@ -129,48 +136,45 @@ const saveBatchCodingDefaults = async ({
   });
 };
 
+const rowCoding = (row: BatchGiftCodingRow): GiftCoding => ({
+  appealId: normalizeString(row.appeal?.id),
+  appealSourceId: normalizeString(row.appealSource?.id),
+  fundId: normalizeString(row.fund?.id),
+});
+
+const agreementCoding = (row: BatchGiftCodingRow): GiftCodingCandidate => ({
+  appealId: row.recurringAgreement?.appeal?.id,
+  appealSourceId: row.recurringAgreement?.appealSource?.id,
+  fundId: row.recurringAgreement?.fund?.id,
+});
+
+// Batch defaults are the broadest coding: they fill only what the row and its
+// recurring agreement leave blank, and only where they agree with the row's
+// appeal. A row with unresolved source evidence waits until review resolves it.
 const buildWritebackForRow = ({
   row,
-  defaultAppealId,
-  defaultAppealSourceId,
-  defaultAppealSourceAppealId,
-  defaultFundId,
+  batchDefaults,
+  lookups,
 }: {
   row: BatchGiftCodingRow;
-  defaultAppealId: string;
-  defaultAppealSourceId: string;
-  defaultAppealSourceAppealId: string;
-  defaultFundId: string;
+  batchDefaults: GiftCodingCandidate;
+  lookups: GiftCodingLookups;
 }) => {
-  const currentAppealId = normalizeString(row.appeal?.id);
-  const currentAppealSourceId = normalizeString(row.appealSource?.id);
-  const currentFundId = normalizeString(row.fund?.id);
-
-  let nextAppealId = currentAppealId;
-  let nextAppealSourceId = currentAppealSourceId;
-  let nextFundId = currentFundId;
-
-  if (currentAppealId === '') {
-    if (defaultAppealId !== '') {
-      nextAppealId = defaultAppealId;
-    } else if (defaultAppealSourceAppealId !== '') {
-      nextAppealId = defaultAppealSourceAppealId;
-    }
+  if (
+    normalizeString(row.appealSourceExternalId) !== '' &&
+    normalizeString(row.appealSource?.id) === ''
+  ) {
+    return null;
   }
 
-  if (currentAppealSourceId === '' && defaultAppealSourceId !== '') {
-    if (currentAppealId === '' || currentAppealId === defaultAppealSourceAppealId) {
-      nextAppealSourceId = defaultAppealSourceId;
-    }
-  }
-
-  if (currentFundId === '' && defaultFundId !== '') {
-    nextFundId = defaultFundId;
-  }
-
-  const appealChanged = nextAppealId !== currentAppealId;
-  const appealSourceChanged = nextAppealSourceId !== currentAppealSourceId;
-  const fundChanged = nextFundId !== currentFundId;
+  const current = rowCoding(row);
+  const next = resolveGiftCoding(
+    { specific: [current, agreementCoding(row)], defaults: [batchDefaults] },
+    lookups,
+  );
+  const appealChanged = next.appealId !== current.appealId;
+  const appealSourceChanged = next.appealSourceId !== current.appealSourceId;
+  const fundChanged = next.fundId !== current.fundId;
 
   if (!appealChanged && !appealSourceChanged && !fundChanged) {
     return null;
@@ -180,14 +184,14 @@ const buildWritebackForRow = ({
     rowId: row.id,
     writeback: {
       id: row.id,
-      ...(appealChanged ? { appealId: nextAppealId === '' ? null : nextAppealId } : {}),
+      ...(appealChanged ? { appealId: next.appealId === '' ? null : next.appealId } : {}),
       ...(appealSourceChanged
         ? {
             appealSourceId:
-              nextAppealSourceId === '' ? null : nextAppealSourceId,
+              next.appealSourceId === '' ? null : next.appealSourceId,
           }
         : {}),
-      ...(fundChanged ? { fundId: nextFundId === '' ? null : nextFundId } : {}),
+      ...(fundChanged ? { fundId: next.fundId === '' ? null : next.fundId } : {}),
     },
     appealChanged,
     appealSourceChanged,
@@ -195,7 +199,7 @@ const buildWritebackForRow = ({
   };
 };
 
-const handler = async (
+export const updateBatchGiftCodingHandler = async (
   event: RoutePayload<UpdateBatchGiftCodingRequest>,
 ): Promise<UpdateBatchGiftCodingResponse> => {
   const giftBatchId = normalizeString(event.body?.giftBatchId);
@@ -296,14 +300,18 @@ const handler = async (
     let fundUpdatedCount = 0;
     const writebacks: Array<{ id: string } & Record<string, unknown>> = [];
 
+    const batchDefaults: GiftCodingCandidate = {
+      appealId: defaultAppealId,
+      appealSourceId: defaultAppealSourceId,
+      fundId: defaultFundId,
+    };
+    const lookups = await loadGiftCodingLookups(client, [
+      batchDefaults,
+      ...targetRows.flatMap((row) => [rowCoding(row), agreementCoding(row)]),
+    ]);
+
     for (const row of targetRows) {
-      const next = buildWritebackForRow({
-        row,
-        defaultAppealId,
-        defaultAppealSourceId,
-        defaultAppealSourceAppealId,
-        defaultFundId,
-      });
+      const next = buildWritebackForRow({ row, batchDefaults, lookups });
 
       if (!next) {
         continue;
@@ -381,7 +389,7 @@ export default defineLogicFunction({
   description:
     'Saves batch coding defaults and applies them to blank coding fields on unprocessed staging rows.',
   timeoutSeconds: 120,
-  handler,
+  handler: updateBatchGiftCodingHandler,
   httpRouteTriggerSettings: {
     path: '/batch-processing/update-gift-coding',
     httpMethod: 'POST',

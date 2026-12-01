@@ -434,6 +434,26 @@ The intended priority is:
 - appeal default fund can be a helpful default when choosing an appeal,
 - and batch fund defaults should fill blanks rather than overwrite row-specific resolved coding by default.
 
+#### Gift Coding Policy
+
+Every route that records a gift applies the same coding policy: New gift, staging and batch processing, batch coding defaults, Stripe renewals and coding corrections.
+
+Coding comes from these places, most specific first:
+
+1. the gift's own coding: the operator's selection, the imported or donation-form coding, or a source matched by its external ID;
+2. the linked recurring agreement's coding;
+3. batch coding defaults.
+
+The first of these that names an appeal, directly or through its appeal source, decides the appeal. Later places only fill blanks, and only when they agree with that appeal. An agreement or batch default for a different appeal contributes neither its source nor its fund. Appeal, source and fund therefore always form a coherent combination.
+
+The fund comes from the most specific place that agrees with the appeal, then the appeal's default fund, then a batch default fund. A recurring agreement's fund applies when the agreement is for the same appeal or names no appeal.
+
+Further rules:
+
+- Batch defaults wait while a row has an external source ID that hasn't been resolved. Apply the defaults again once review has resolved it.
+- A coding correction applies the appeal's default fund only when it changes the appeal or source, so a fund cleared on purpose stays blank.
+- Fundraiser credit comes from the linked appeal source's fundraiser, whatever the route. Credit recorded by hand is never replaced, and credit derived from a previous source moves to the new source's fundraiser when the source changes.
+
 ### Readiness Check
 
 After donor review and other row corrections, the user can run a readiness check.
