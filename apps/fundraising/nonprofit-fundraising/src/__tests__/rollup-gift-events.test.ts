@@ -4,6 +4,7 @@ import appealOnGift from 'src/fields/appeal-on-gift.field';
 import appealSourceOnGift from 'src/fields/appeal-source-on-gift.field';
 import companyOnGift from 'src/fields/company-on-gift.field';
 import donorOnGift from 'src/fields/donor-on-gift.field';
+import { companyIdsOfOpportunityEvents } from 'src/rollups/definitions/company-rollup-definition';
 import giftUpdatedTrigger from 'src/logic-functions/refresh-rollups-on-gift-updated';
 import {
   GIFT_FIELDS_READ_BY_ROLLUPS,
@@ -115,5 +116,17 @@ describe('gift update trigger', () => {
         : [];
 
     expect(watched.sort()).toEqual([...GIFT_FIELDS_READ_BY_ROLLUPS].sort());
+  });
+});
+
+describe('companyIdsOfOpportunityEvents', () => {
+  it('recomputes both companies when an opportunity moves, and each company once', () => {
+    expect(
+      companyIdsOfOpportunityEvents([
+        { properties: { before: { companyId: 'c1' }, after: { companyId: 'c2' } } },
+        { properties: { after: { companyId: 'c2' } } },
+        { properties: { before: { companyId: null }, after: null } },
+      ]),
+    ).toEqual(['c1', 'c2']);
   });
 });

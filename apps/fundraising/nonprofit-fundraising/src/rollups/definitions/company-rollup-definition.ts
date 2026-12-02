@@ -187,3 +187,20 @@ export const companyRollupDefinition: RollupDefinition<
   compute: (gifts, { reportingCurrencyCode, today }, opportunities) =>
     computeCompanyRollupFields(gifts, opportunities ?? [], reportingCurrencyCode, today),
 };
+
+// The companies an Opportunity event affects: before and after the change, so
+// moving an opportunity updates both companies.
+export const companyIdsOfOpportunityEvents = (
+  events: Array<{
+    properties: {
+      before?: { companyId?: string | null } | null;
+      after?: { companyId?: string | null } | null;
+    };
+  }>,
+) =>
+  collectIds(
+    events.flatMap((event) => [
+      event.properties.before?.companyId,
+      event.properties.after?.companyId,
+    ]),
+  );

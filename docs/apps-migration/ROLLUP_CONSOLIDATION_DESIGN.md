@@ -1,6 +1,6 @@
 # Rollup consolidation design
 
-Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (steps 2 to 6 done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
+Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implemented 2026-12-02 (all steps; outcome and limitations in §10). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
 
 ## 1. Recommendation
 
@@ -13,7 +13,7 @@ Replace the four rollup modules (about 2,500 lines) and their 16 event triggers 
 
 The refactor fixes five inconsistencies in passing (§3). Expected size after: roughly 800 to 1,000 lines including definitions. Implementation is staged so each step can be verified on 2021 against a snapshot of current totals (§7).
 
-## 2. Current behaviour
+## 2. Behaviour before the consolidation
 
 | Rollup | Target | Gift relation | Other source | Fields written |
 |---|---|---|---|---|
@@ -60,23 +60,16 @@ Unit tests: 39 across the four modules and reporting-currency rollups, all on th
 
 ### Module layout (`src/rollups/`)
 
-As built in steps 2 and 3: `rollup-gifts.ts` (gift source), `rollup-engine.ts` (definition type, shared helpers and the targeted and full recompute), and `definitions/` (Appeal and Appeal source from one factory, Donor, and Company). Company is the only rollup that reads other records: an optional `loadExtra` hook loads its opportunities, and the engine passes "today" to every compute. Amounts with no stored currency are compared in the default currency for every rollup (F5); Donor previously compared them as blank.
+As built (2026-12-02):
 
-- `gift-rollup-source.ts`: loads gifts for a set of targets with one selection covering every rollup (`id`, `giftDate`, `giftType`, `amount`, `reportingAmount`, `donorId`, `companyId`, `appealId`, `appealSourceId`). It uses `in` filters (supported for UUIDs in the generated client) and groups the results by relation. It also provides an all-gifts loader for full recomputes.
-- `rollup-definition.ts`: the definition type, with the shared helpers used by every rollup: counts toward cash totals, amount equality, date normalisation, chunked target loading, and REST batch upsert with returned-ID checks.
-- `definitions/donor.ts`, `company.ts`, `appeal.ts`, `appeal-source.ts`: each declares:
-  - target object and REST path;
-  - target fields to read;
-  - gift relation;
-  - "has existing rollups" filter;
-  - `compute(target, gifts, extra)`, and for Company, opportunity loading.
+- `rollup-gifts.ts`: the gift source. One selection serves every rollup (`id`, `giftDate`, `giftType`, `amount`, `reportingAmount`, `refundedAmount` and the four relations). It loads the gifts of a set of targets with `in` filters, or every linked gift for a full recompute, grouped by relation.
+- `rollup-engine.ts`: the definition type and the shared pipeline: load targets, compute, skip unchanged targets, and upsert the rest through REST batch with returned-ID checks. A cleared amount is written as an empty amount, because Twenty ignores `null` for a currency field. Amounts with no stored currency are compared in the default currency (F5).
+- `definitions/`: Appeal and Appeal source from one factory, Donor, and Company. Company is the only rollup that reads other records: its `loadExtra` hook loads opportunities, and the engine passes "today" to every compute. Company also provides `companyIdsOfOpportunityEvents` for its Opportunity triggers.
+- `recompute-rollups.ts`: the orchestrator. `recomputeRollups(client, targets)` loads gifts once for every affected target. `recomputeAllRollups(client, rollups?)` loads every gift once and reuses them across rollups. A failing rollup doesn't stop the others; the run then fails, naming each one that failed.
+- `gift-events.ts`: which targets a gift event affects (before and after values), and, for updates, which rollups read the changed fields.
+- `gift-lifecycle/giving-totals.ts` (outside `rollups/`, also used by the fund summary): which gifts count toward totals, and at what value net of refunds (D1).
 
-  Appeal and Appeal source share one factory, parameterised by relation.
-- `recompute-rollups.ts`: the orchestrator.
-  - **Targeted:** `recomputeRollups(client, { donorIds, companyIds, appealIds, appealSourceIds })` loads gifts once for the union of targets, then runs each definition.
-  - **Full:** `recomputeAllRollups(client, rollups?)` loads all gifts once and reuses them.
-  - Failures in one rollup are reported without blocking the others.
-- `affected-targets.ts`: derives all four ID sets from gift events (before and after values) and Company IDs from opportunity events.
+Functions: `refresh-rollups-on-gift-{created,updated,deleted,restored}`, the four `refresh-company-rollups-on-opportunity-*`, `reconcile-rollups-nightly` with `run-rollup-reconciliation`, and `recompute-rollups`.
 
 Compute functions keep today's exact outputs (Appeal's `lastGiftAt` stays a full value, Company's `lastGiftDate` stays a date), except where §3 fixes are intended.
 
@@ -174,6 +167,15 @@ Steps 4 and 5 result (2026-12-02, same environment). The two steps were deployed
 
 Not exercised live: the New gift, batch, Stripe and import routes. They now reach the rollups through the same created trigger, and are left to the wider integration testing.
 
+Steps 6 and 7 result (2026-12-02, same environment), deployed together:
+- Plan: `recompute-rollups` added and the four manual functions deleted. The nightly pair was updated in place, keeping its identifiers and 03:00 schedule.
+- The nightly runner reconciled all four rollups (87 donors, 10 companies, 5 appeals, 0 sources) in about 1.1 seconds of function time, with one gift load. Nothing needed updating.
+- `recompute-rollups` was run full, company only and targeted, and refused an unknown rollup by name.
+- The snapshot showed 0 differences.
+- Not exercised: the 03:00 cron enqueue itself. Its code is unchanged apart from the job name.
+
+Step 7 removed the four old modules and their wrapper tests. The characterisation suite now runs against the engine directly. The currency tests and the Opportunity reassignment case moved to the definitions and event helpers.
+
 ## 8. Decisions (agreed 2026-11-25)
 
 - **D1. Refunds:** decided 2026-11-30: totals are donations after refunds, before processing fees. Steps 2 and 3 kept the gross totals; step 3a applied the change. A gift stores one cumulative `refundedAmount` in its own currency and the latest `refundDate`, with no refunded value in the reporting currency. Rules confirmed 2026-12-02, in one shared module (`gift-lifecycle/giving-totals.ts`) used by the rollups and the fund summary:
@@ -196,3 +198,21 @@ Not exercised live: the New gift, batch, Stripe and import routes. They now reac
 - **Twenty batch trigger behaviour.** The union watch list fires the gift update trigger more often. The `updatedFields` short-circuit and the unchanged-target skip keep writes the same as today.
 - **A bug in the shared engine affects all four rollups at once.** Mitigated by the characterisation tests, the snapshot diff and staged commits.
 - **Time-dependent Company fields** change at midnight, not on events. Covered by the nightly job (F3); tests must fix "today".
+
+## 10. Outcome and limitations (2026-12-02)
+
+**Outcome.** One engine maintains the Person, Company, Appeal and Appeal source giving rollups:
+- Every gift reaches them the same way, whichever route created or changed it. Before, only some routes recomputed them, and the routes didn't all recompute the same rollups.
+- Fixes F1 to F7. The deliberate changes to figures: renewals and gifts created outside the app now count straight away; gift-in-kind changes now reach appeals and sources; totals are net of refunds; and Company deadlines move on nightly.
+- 8 gift and Opportunity triggers instead of 16, one manual function instead of four, and one nightly job covering all four rollups instead of Donor only. A gift change loads gifts once instead of up to four times.
+- About 1,550 lines including functions and the refund rule, against 3,640 before.
+- Verification: the characterisation suite, mutation-checked at each step, and snapshot diffs on 2021 after steps 3, 3a, 4–5 and 6–7. Every difference traced to an intended change.
+
+**Limitations.**
+- **Timing:** New gift no longer shows updated totals immediately after saving; the trigger runs moments later (D3). Twenty can drop trigger jobs over its rate limit (500 per minute per app per workspace); the nightly run repairs them by the next morning.
+- **Volume:** every rollup is recomputed from all of its gifts. Very large donors, appeals or workspaces mean more reads per change and a longer nightly run, within the 900-second function limit. 2021 is small, so the limit hasn't been tested at volume.
+- **Not yet validated through their own routes:** New gift, batch, Stripe (one-off and recurring) and import gifts (backlog §6.1). Appeal source has one live check.
+- **Currency:** totals count only gifts with a value in the reporting currency. Gifts in another currency without a reporting amount count toward gift counts and dates but not money totals, as before.
+- **Refunds:** a refund is applied to its original gift; rollups have no periods. A full refund doesn't reopen a recurring instalment (separate decision).
+- **Opportunity payments in other currencies** remain a separate decision; Company's awarded amount is unaffected by refunds.
+- **Cross-app:** extension apps (for example Gift Aid) see core rollup fields but cannot add their own rollups to this engine.

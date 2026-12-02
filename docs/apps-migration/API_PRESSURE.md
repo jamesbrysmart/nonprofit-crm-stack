@@ -302,11 +302,10 @@ Why it matters:
 
 Pressure implications:
 
-- the current shape keeps recompute logic in one shared module,
-- uses set-aware route/batch boundaries as the primary maintenance path,
-- patches `person` records only when recomputed values actually changed,
-- keeps database-event triggers as an integrity backstop rather than the normal hot path for bulk gift creation,
-- and uses explicit rebuild control points for bulk repair work: a manual admin route plus daily cron reconciliation.
+- the current shape keeps recompute logic in one shared engine for all four rollups,
+- maintains them only through batch-mode gift triggers: one job per write, gifts loaded once for every affected rollup, and rollups a change cannot affect skipped,
+- writes records only when recomputed values actually changed,
+- and uses explicit rebuild control points for repair work: a manual `recompute-rollups` function plus a nightly reconciliation that loads every gift once.
 
 Design warning:
 

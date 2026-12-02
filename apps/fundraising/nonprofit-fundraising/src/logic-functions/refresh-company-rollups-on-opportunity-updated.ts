@@ -5,14 +5,12 @@ import {
   type ObjectRecordUpdateEvent,
 } from 'twenty-sdk/define';
 import {
-  getAffectedCompanyIdsFromOpportunityUpdate,
-} from 'src/company-rollups/company-rollups';
-import {
   APPLICATION_DEADLINE_ON_OPPORTUNITY_FIELD_UNIVERSAL_IDENTIFIER,
   AWARDED_AMOUNT_ON_OPPORTUNITY_FIELD_UNIVERSAL_IDENTIFIER,
   FUNDING_PERIOD_END_ON_OPPORTUNITY_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { createCoreApiClient } from 'src/core-api/rate-limit-retry';
+import { companyIdsOfOpportunityEvents } from 'src/rollups/definitions/company-rollup-definition';
 import { recomputeRollups } from 'src/rollups/recompute-rollups';
 
 type OpportunityRollupEventRecord = {
@@ -30,9 +28,9 @@ const handler = async (
     ObjectRecordUpdateEvent<OpportunityRollupEventRecord>
   >,
 ) => {
-  const companyIds = batch.events.flatMap(getAffectedCompanyIdsFromOpportunityUpdate);
-
-  return recomputeRollups(createCoreApiClient(), { companyId: companyIds });
+  return recomputeRollups(createCoreApiClient(), {
+    companyId: companyIdsOfOpportunityEvents(batch.events),
+  });
 };
 
 export default defineLogicFunction({

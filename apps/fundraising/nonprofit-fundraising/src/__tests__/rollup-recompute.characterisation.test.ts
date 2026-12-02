@@ -1,7 +1,7 @@
-// Characterises what each giving rollup writes, end to end through its recompute
-// pipeline, before the rollups are consolidated (docs/apps-migration/
-// ROLLUP_CONSOLIDATION_DESIGN.md). Only the adapter below should change when the
-// new engine replaces the four modules; the expectations must not.
+// What each giving rollup writes, end to end through the rollup engine against a
+// fake workspace (docs/apps-migration/ROLLUP_CONSOLIDATION_DESIGN.md §6). Written
+// before the consolidation and kept as its regression suite: an expectation
+// changes only with a deliberate change to the meaning of a figure.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CoreApiClient } from 'twenty-client-sdk/core';
 import {
@@ -26,46 +26,21 @@ vi.mock('src/app-api/twenty-rest-client', () => ({
   },
 }));
 
-import { recomputeAllRollups, recomputeRollups } from 'src/rollups/recompute-rollups';
 import {
-  recomputeAllAppealRollups,
-  recomputeAppealRollups,
-} from 'src/appeal-rollups/appeal-rollups';
-import {
-  recomputeAllAppealSourceRollups,
-  recomputeAppealSourceRollups,
-} from 'src/appeal-source-rollups/appeal-source-rollups';
-import {
-  recomputeAllCompanyRollups,
-  recomputeCompanyRollups,
-} from 'src/company-rollups/company-rollups';
-import {
-  recomputeAllDonorRollups,
-  recomputeDonorRollups,
-} from 'src/donor-rollups/donor-rollups';
+  recomputeAllRollups,
+  recomputeRollups,
+  ROLLUPS,
+} from 'src/rollups/recompute-rollups';
+import { recomputeAllRollup, recomputeRollup } from 'src/rollups/rollup-engine';
 
-type RollupKind = 'donor' | 'company' | 'appeal' | 'appealSource';
+type RollupKind = keyof typeof ROLLUPS;
 
 // The only part that changes when the consolidated engine lands.
-const recomputeTargets = (
-  kind: RollupKind,
-  client: CoreApiClient,
-  ids: string[],
-) =>
-  ({
-    donor: recomputeDonorRollups,
-    company: recomputeCompanyRollups,
-    appeal: recomputeAppealRollups,
-    appealSource: recomputeAppealSourceRollups,
-  })[kind](client, ids);
+const recomputeTargets = (kind: RollupKind, client: CoreApiClient, ids: string[]) =>
+  recomputeRollup(client, ROLLUPS[kind], ids);
 
 const recomputeAll = (kind: RollupKind, client: CoreApiClient) =>
-  ({
-    donor: recomputeAllDonorRollups,
-    company: recomputeAllCompanyRollups,
-    appeal: recomputeAllAppealRollups,
-    appealSource: recomputeAllAppealSourceRollups,
-  })[kind](client);
+  recomputeAllRollup(client, ROLLUPS[kind]);
 
 const TABLE_BY_KIND: Record<RollupKind, FakeTableName> = {
   donor: 'people',

@@ -4,10 +4,8 @@ import {
   type DatabaseEventBatchPayload,
   type ObjectRecordCreateEvent,
 } from 'twenty-sdk/define';
-import {
-  getAffectedCompanyIdsFromOpportunityCreate,
-} from 'src/company-rollups/company-rollups';
 import { createCoreApiClient } from 'src/core-api/rate-limit-retry';
+import { companyIdsOfOpportunityEvents } from 'src/rollups/definitions/company-rollup-definition';
 import { recomputeRollups } from 'src/rollups/recompute-rollups';
 
 type OpportunityRollupEventRecord = {
@@ -19,9 +17,9 @@ const handler = async (
     ObjectRecordCreateEvent<OpportunityRollupEventRecord>
   >,
 ) => {
-  const companyIds = batch.events.flatMap(getAffectedCompanyIdsFromOpportunityCreate);
-
-  return recomputeRollups(createCoreApiClient(), { companyId: companyIds });
+  return recomputeRollups(createCoreApiClient(), {
+    companyId: companyIdsOfOpportunityEvents(batch.events),
+  });
 };
 
 export default defineLogicFunction({

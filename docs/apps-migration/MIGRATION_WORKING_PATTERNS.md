@@ -207,19 +207,19 @@ Current working clarification:
 
 Current example:
 
-- donor giving summaries on `person` in `nonprofit-fundraising` now use materialized fields for `lastGiftDate`, `lifetimeGiftAmount`, and `lifetimeGiftCount`,
-- with a shared recompute module called from manual gift creation, batch processing, and a manual rebuild route,
-- plus a daily cron reconciliation path for import/setup repair and ongoing drift correction,
-- while narrow `databaseEvent` triggers act as integrity backstops for out-of-band edits rather than the main maintenance path.
+- giving summaries in `nonprofit-fundraising` are materialized fields on Person, Company, Appeal and Appeal source, so they can be filtered, sorted and reported natively;
+- one rollup engine computes all four (`src/rollups/`, [ROLLUP_CONSOLIDATION_DESIGN.md](ROLLUP_CONSOLIDATION_DESIGN.md)),
+- maintained by gift `created`, `updated`, `deleted` and `restored` triggers in batch mode, plus a nightly reconciliation and a manual repair function.
 
-Rollup maintenance policy for the fundraising app:
+Rollup maintenance policy for the fundraising app (revised 2026-12-02, replacing the earlier route-driven policy):
 
-- app-owned gift creation paths should explicitly refresh affected rollups once per affected set;
-- bulk gift processing should coalesce rollup side effects after committed gift creation rather than relying on one row-level trigger per created gift;
-- `gift.updated`, `gift.deleted`, and `gift.restored` database-event triggers are integrity backstops for native edits and out-of-band changes;
-- do not register `gift.created` rollup triggers for v1 unless native/out-of-band gift creation becomes a supported create path;
-- if a route mutation updates a committed gift field already covered by a database-event trigger, avoid also running the same rollup recompute inside the route unless testing shows the trigger does not fire for app route writes;
-- full recompute routes remain repair/backfill tools, not the normal hot path.
+- gift triggers are the only maintenance path. App routes do not recompute rollups themselves, so every creation route (app, native, API, workflow, import) counts the same way;
+- batch mode gives one trigger job per write, so bulk creation stays one job per batch, not per gift;
+- the update trigger watches only the gift fields rollups read, and skips rollups a change cannot affect;
+- unchanged rollup values are not written;
+- the nightly reconciliation repairs anything a trigger missed (Twenty drops app trigger jobs over its rate limit) and moves date-based Company fields on;
+- full recomputes remain repair and backfill tools, not the normal path;
+- the cost: New gift no longer shows updated totals immediately after saving, as the trigger runs moments later.
 
 ## 7. Capability Boundaries Should Stay Visible, Even If Not Fully Solved Yet
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeAppealRollupSummary } from 'src/appeal-rollups/appeal-rollups';
-import { computeDonorRollupSummary } from 'src/donor-rollups/donor-rollups';
+import { computeAppealRollupFields } from 'src/rollups/definitions/appeal-rollup-definitions';
+import { computeDonorRollupFields } from 'src/rollups/definitions/donor-rollup-definition';
 import {
   getReportingValueMicros,
   sumReportingValues,
@@ -76,12 +76,7 @@ describe('rollups never combine currencies', () => {
   ];
 
   it('recalculates donor totals after an exclusion is resolved and retains the original gift amount', () => {
-    const summary = computeDonorRollupSummary(
-      'person-1',
-      mixedGifts,
-      undefined,
-      'GBP',
-    );
+    const summary = computeDonorRollupFields(mixedGifts, 'GBP');
 
     expect(summary.lifetimeGiftAmount).toEqual({
       amountMicros: 140_000_000,
@@ -108,7 +103,7 @@ describe('rollups never combine currencies', () => {
     );
 
     expect(
-      computeDonorRollupSummary('person-1', valuedGifts, undefined, 'GBP'),
+      computeDonorRollupFields(valuedGifts, 'GBP'),
     ).toMatchObject({
       lifetimeGiftAmount: { amountMicros: 230_000_000, currencyCode: 'GBP' },
       largestGiftAmount: { amountMicros: 100_000_000, currencyCode: 'GBP' },
@@ -119,8 +114,7 @@ describe('rollups never combine currencies', () => {
 
   it('totals an appeal in the reporting currency only', () => {
     expect(
-      computeAppealRollupSummary('appeal-1', mixedGifts, undefined, 'EUR')
-        .raisedAmount,
+      computeAppealRollupFields(mixedGifts, 'EUR').raisedAmount,
     ).toEqual({ amountMicros: 500_000_000, currencyCode: 'EUR' });
   });
 });
