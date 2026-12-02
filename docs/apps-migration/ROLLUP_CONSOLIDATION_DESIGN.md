@@ -1,6 +1,6 @@
 # Rollup consolidation design
 
-Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (steps 2 and 3 done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
+Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (steps 2, 3 and 3a done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
 
 ## 1. Recommendation
 
@@ -152,16 +152,24 @@ Step 3 result (2026-12-02, 2021 on Twenty v2.65.1, data `fundraising-local`):
 - The old code's full recomputes, run first, left nothing to update.
 - After deploying the new engine, its full recomputes scanned the same targets: 87 donors, 10 companies, 5 appeals and 0 appeal sources. They updated none, because every recomputed value equalled the stored one.
 - The snapshot of every rollup field on 141 people, 26 companies and 5 appeals showed 0 differences.
-- Appeal source has no data on 2021, so it is covered only by the unit tests.
+- Appeal source has no data on 2021, so it is covered only by the unit tests. Its installed validation is recorded for the wider integration testing (APP_HARDENING_BACKLOG.md §6.1).
+
+Step 3a result (2026-12-02, same environment). 2021 has 5 partially refunded gifts (reporting currency EUR). Comparing snapshots before and after deploying the change, the full recompute changed 5 records, and every one is linked to a refunded gift:
+- 1 appeal: raised amount reduced by the €2,000 refund;
+- 1 donor: lifetime total and last gift reduced by that refund;
+- 3 donors: last gift amount net of a GBP refund. GBP gifts have no reporting value, so no totals changed.
+
+No other field changed. Recording a further refund through `record-gift-refund` updated the donor's last gift amount through the gift update trigger alone within seconds. The trigger now watches `refundedAmount`.
 
 Wait for the testing session's rollup integration test before step 5, which changes when recomputes fire.
 
 ## 8. Decisions (agreed 2026-11-25)
 
-- **D1. Refunds:** decided 2026-11-30: totals are donations after refunds, before processing fees. Steps 2 and 3 keep today's gross totals; step 3a applies the change. A gift stores one cumulative `refundedAmount` in its own currency and the latest `refundDate`, with no refunded value in the reporting currency. Proposed rules, to confirm at step 3a:
+- **D1. Refunds:** decided 2026-11-30: totals are donations after refunds, before processing fees. Steps 2 and 3 kept the gross totals; step 3a applied the change. A gift stores one cumulative `refundedAmount` in its own currency and the latest `refundDate`, with no refunded value in the reporting currency. Rules confirmed 2026-12-02, in one shared module (`gift-lifecycle/giving-totals.ts`) used by the rollups and the fund summary:
   - net reporting value = reporting value × (1 − refunded ÷ amount), at the gift's own rate;
   - a refund reduces its original gift; rollups have no periods;
-  - a fully refunded gift is not counted (gift count, first and last dates, donor count, largest and last gift); a partially refunded gift counts at its net value;
+  - a fully refunded gift stays in the transaction history but is not counted (gift count, first and last dates, donor count, largest and last gift); a partially refunded gift counts at its net value;
+  - proportional values are computed exactly (BigInt) and rounded once to whole micros, half away from zero;
   - `lastGiftAmount` is shown net of refunds;
   - Company `awardedOpportunityAmount` is unaffected.
 - **D2. Gift created trigger:** add it. Gifts count the same way whether created by the app, native Twenty, the API, workflows or imports.

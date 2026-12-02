@@ -1,3 +1,4 @@
+import { givingGifts } from 'src/gift-lifecycle/giving-totals';
 import {
   findLargestByReportingValue,
   normalizeCurrencyCode,
@@ -5,7 +6,7 @@ import {
   type Money,
 } from 'src/reporting-currency/reporting-currency';
 import type { RollupDefinition } from 'src/rollups/rollup-engine';
-import { countsTowardGivingTotals, type RollupGift } from 'src/rollups/rollup-gifts';
+import type { RollupGift } from 'src/rollups/rollup-gifts';
 import { normalizeString } from 'src/utils/normalize-string';
 
 export type DonorRollupFields = {
@@ -26,7 +27,7 @@ export const computeDonorRollupFields = (
   gifts: RollupGift[],
   reportingCurrencyCode: string | null,
 ): DonorRollupFields => {
-  const counted = gifts.filter(countsTowardGivingTotals);
+  const counted = givingGifts(gifts);
   const firstGift = [...counted].sort(byGiftDate)[0];
   const lastGift = [...counted].sort((left, right) => byGiftDate(right, left))[0];
   const lastGiftCurrencyCode = normalizeCurrencyCode(lastGift?.amount?.currencyCode);

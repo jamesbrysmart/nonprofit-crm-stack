@@ -1,3 +1,4 @@
+import { givingGifts } from 'src/gift-lifecycle/giving-totals';
 import type { CoreApiClient } from 'twenty-client-sdk/core';
 import { extractConnection } from 'src/core-api/core-api-results';
 import {
@@ -7,7 +8,6 @@ import {
 import type { RollupDefinition } from 'src/rollups/rollup-engine';
 import {
   collectIds,
-  countsTowardGivingTotals,
   type RollupGift,
 } from 'src/rollups/rollup-gifts';
 import { chunkArray } from 'src/utils/chunk-array';
@@ -51,7 +51,7 @@ export const computeCompanyRollupFields = (
   reportingCurrencyCode: string | null,
   today: string,
 ): CompanyRollupFields => {
-  const counted = gifts.filter(countsTowardGivingTotals);
+  const counted = givingGifts(gifts);
   const lastGift = [...counted].sort((left, right) =>
     normalizeString(right.giftDate).localeCompare(normalizeString(left.giftDate)),
   )[0];

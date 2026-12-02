@@ -1,3 +1,4 @@
+import { givingGifts } from 'src/gift-lifecycle/giving-totals';
 import { useEffect, useState } from 'react';
 import { theme } from 'src/front-components/theme-tokens';
 import { CoreApiClient } from 'twenty-client-sdk/core';
@@ -45,6 +46,7 @@ type FundGiftRecord = {
   giftType?: string | null;
   amount?: CurrencyAmount;
   reportingAmount?: CurrencyAmount;
+  refundedAmount?: CurrencyAmount;
 };
 
 type FundGivingSummary = {
@@ -117,9 +119,6 @@ const getGiftYear = (giftDate: string | null | undefined) => {
   return parsed.getFullYear();
 };
 
-const isCashGift = (gift: FundGiftRecord) =>
-  normalizeString(gift.giftType).toUpperCase() !== 'GIFT_IN_KIND';
-
 const loadFundSummary = async (
   recordId: string,
 ): Promise<FundSummaryRecord | null> => {
@@ -172,6 +171,10 @@ const loadFundGifts = async (fundId: string): Promise<FundGiftRecord[]> => {
               amountMicros: true,
               currencyCode: true,
             },
+            refundedAmount: {
+              amountMicros: true,
+              currencyCode: true,
+            },
           },
         },
         pageInfo: {
@@ -203,7 +206,7 @@ const summarizeGifts = (
   reportingCurrencyCode: string | null = getReportingCurrencyCode(),
 ): FundGivingSummary => {
   const currentYear = new Date().getFullYear();
-  const includedGifts = gifts.filter(isCashGift);
+  const includedGifts = givingGifts(gifts);
   let latestGiftDate: string | null = null;
   let excludedFromTotalsCount = 0;
 

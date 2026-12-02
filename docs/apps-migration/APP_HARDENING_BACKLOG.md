@@ -515,7 +515,12 @@ The findings above are grouped by the shared rule behind them. Several defects c
 
 - **Opportunity payments in other currencies:** review against the reporting-currency model before agreeing a solution. That model keeps commitments (agreements, grant awards) in their own currency, totals gifts by reporting value, and avoids cross-currency aggregates; see the [rollup design](ROLLUP_CONSOLIDATION_DESIGN.md) and [§2.9](#29-currency-defaults-on-app-owned-fields-platform-limitation).
 - **Refunds and recurring schedules:** a refund doesn't necessarily mean another payment is expected, so automatic reopening or rewinding is not agreed. Review with the recurring agreement model and the rollup refund decision (D1).
-- **D1 details:** fundraising totals after refunds, before processing fees. Settle partial refunds and which period a refund affects during rollup consolidation.
+- **D1 details:** resolved 2026-12-02 and implemented in rollup consolidation step 3a. The shared rule (`gift-lifecycle/giving-totals.ts`) is used by the rollups and the fund summary:
+  - a fully refunded gift stays in the transaction history but is excluded from totals;
+  - a partially refunded gift counts at its net value, with the reporting value reduced in proportion and rounded half away from zero;
+  - a refund reduces its original gift.
+
+  See [the rollup design](ROLLUP_CONSOLIDATION_DESIGN.md#8-decisions-agreed-2026-11-25).
 
 #### Verify during Marketplace readiness
 
@@ -523,6 +528,7 @@ The findings above are grouped by the shared rule behind them. Several defects c
 - Stripe replay protection (R3) with concurrent real deliveries.
 - A full integration lifecycle run (R4) on a verified disposable workspace.
 - App compatibility with the current Twenty Cloud server, without changing the app SDK pins unless a concrete need appears.
+- **Appeal source rollups on an installed app:** 2021 has no appeal sources, so they are verified by unit and characterisation tests only. The installed integration run should create sources, link gifts to them and check totals, contributor counts and last gift date, including moves, deletes and refunds.
 
 #### Deferred
 

@@ -1,7 +1,7 @@
+import { givingGifts } from 'src/gift-lifecycle/giving-totals';
 import { sumReportingValues } from 'src/reporting-currency/reporting-currency';
 import type { RollupDefinition } from 'src/rollups/rollup-engine';
 import {
-  countsTowardGivingTotals,
   type GiftRollupRelation,
   type RollupGift,
 } from 'src/rollups/rollup-gifts';
@@ -22,7 +22,7 @@ export const computeAppealRollupFields = (
   gifts: RollupGift[],
   reportingCurrencyCode: string | null,
 ): AppealRollupFields => {
-  const counted = gifts.filter(countsTowardGivingTotals);
+  const counted = givingGifts(gifts);
   const contributors = new Set<string>();
   let lastGiftAt = '';
 

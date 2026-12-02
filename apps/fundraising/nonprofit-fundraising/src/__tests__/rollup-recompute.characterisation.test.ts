@@ -89,6 +89,7 @@ const gift = (
     giftType: string;
     amount: { amountMicros: number; currencyCode: string };
     reportingAmount: { amountMicros: number; currencyCode: string };
+    refundedAmount: { amountMicros: number; currencyCode: string };
   }>,
 ): FakeRow => ({
   id,
@@ -437,4 +438,77 @@ describe('giving rollups: recompute characterisation', () => {
       expect(writtenRows(workspace).length).toBeGreaterThan(0);
     },
   );
+
+  // D1: totals are donations after refunds, before fees. g1 (£50) is fully
+  // refunded; g2 (€40, reported as £34) has €10 refunded, so it counts at €30
+  // and £25.50.
+  describe('net of refunds (D1)', () => {
+    // s1 starts with its pre-refund totals, which the refund resets.
+    const refundedWorkspace = () =>
+      freshWorkspace({
+        appealSources: [{ ...EXPECTED_SOURCE_S1 }],
+        gifts: GIFTS.map((row) =>
+          row.id === 'g1'
+            ? { ...row, refundedAmount: gbp(50) }
+            : row.id === 'g2'
+              ? { ...row, refundedAmount: { amountMicros: 10_000_000, currencyCode: 'EUR' } }
+              : row,
+        ),
+      });
+
+    it.each([
+      [
+        'donor',
+        'p1',
+        {
+          id: 'p1',
+          lifetimeGiftAmount: gbp(25.5),
+          giftCount: 1,
+          firstGiftDate: '2026-03-05T12:00:00.000Z',
+          lastGiftDate: '2026-03-05T12:00:00.000Z',
+          lastGiftAmount: { amountMicros: 30_000_000, currencyCode: 'EUR' },
+          largestGiftAmount: gbp(25.5),
+        },
+      ],
+      [
+        'company',
+        'c1',
+        { ...EXPECTED_COMPANY_C1, lifetimeGiftAmount: gbp(0), lastGiftDate: '2026-02-20' },
+      ],
+      [
+        'appeal',
+        'a1',
+        {
+          id: 'a1',
+          raisedAmount: gbp(25.5),
+          giftCount: 2,
+          donorCount: 3,
+          lastGiftAt: '2026-03-05T12:00:00.000Z',
+        },
+      ],
+      [
+        'appealSource',
+        's1',
+        { id: 's1', raisedAmount: gbp(0), giftCount: 0, donorCount: 0, lastGiftAt: null },
+      ],
+    ] as const)('%s %s', async (kind, id, expected) => {
+      const workspace = refundedWorkspace();
+
+      await recomputeTargets(kind, workspace.client, [id]);
+
+      expect(writtenRows(workspace)).toEqual([expected]);
+    });
+
+    it('keeps the refunded gifts themselves unchanged', async () => {
+      const workspace = refundedWorkspace();
+
+      await recomputeAll('donor', workspace.client);
+
+      expect(workspace.writes.every((write) => write.table !== 'gifts')).toBe(true);
+      expect(workspace.store.gifts.find((row) => row.id === 'g1')).toMatchObject({
+        amount: gbp(50),
+        refundedAmount: gbp(50),
+      });
+    });
+  });
 });

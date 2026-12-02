@@ -21,6 +21,7 @@ export type RollupGift = {
   giftType?: string | null;
   amount?: Money;
   reportingAmount?: Money;
+  refundedAmount?: Money;
 } & Partial<Record<GiftRollupRelation, string | null>>;
 
 export type RollupTargetIds = Partial<Record<GiftRollupRelation, string[]>>;
@@ -38,15 +39,12 @@ const GIFT_SELECTION = {
   giftType: true,
   amount: { amountMicros: true, currencyCode: true },
   reportingAmount: { amountMicros: true, currencyCode: true },
+  refundedAmount: { amountMicros: true, currencyCode: true },
   donorId: true,
   companyId: true,
   appealId: true,
   appealSourceId: true,
 } as const;
-
-// Gift in kind is recorded but never counted in giving totals.
-export const countsTowardGivingTotals = (gift: Pick<RollupGift, 'giftType'>) =>
-  normalizeString(gift.giftType).toUpperCase() !== 'GIFT_IN_KIND';
 
 export const collectIds = (ids: Iterable<string | null | undefined>) => [
   ...new Set(

@@ -14,6 +14,7 @@ import {
   GIFT_AMOUNT_FIELD_UNIVERSAL_IDENTIFIER,
   GIFT_DATE_FIELD_UNIVERSAL_IDENTIFIER,
   GIFT_OBJECT_UNIVERSAL_IDENTIFIER,
+  GIFT_REFUNDED_AMOUNT_FIELD_UNIVERSAL_IDENTIFIER,
   GIFT_REPORTING_AMOUNT_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { createCoreApiClient } from 'src/core-api/rate-limit-retry';
@@ -58,6 +59,7 @@ export default defineLogicFunction({
     action: 'updated',
     batchMode: true,
     watchedFieldUniversalIdentifiers: [
+      GIFT_REFUNDED_AMOUNT_FIELD_UNIVERSAL_IDENTIFIER,
       GIFT_REPORTING_AMOUNT_FIELD_UNIVERSAL_IDENTIFIER,
       APPEAL_SOURCE_ON_GIFT_FIELD_UNIVERSAL_IDENTIFIER,
       DONOR_ON_GIFT_FIELD_UNIVERSAL_IDENTIFIER,
