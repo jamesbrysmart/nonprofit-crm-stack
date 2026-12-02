@@ -170,7 +170,7 @@ Steps 4 and 5 result (2026-12-02, same environment). The two steps were deployed
   - moved between appeals with the source cleared, donor reassigned, partial refund, delete and restore: the old and new records updated each time;
   - an Opportunity award change updated its company through the orchestrator.
 - A full recompute after the checks matched the trigger results exactly (0 differences).
-- That run also found that writing `null` to a currency field leaves the old value in place. A donor left with no counted gifts kept their last and largest gift amounts. This predates the refactor, but step 3a makes it more likely: it applies whenever a donor's only gift is fully refunded. Fixed separately: the engine clears an amount explicitly.
+- That run also found that writing `null` to a currency field leaves the old value in place. A donor left with no counted gifts kept their last and largest gift amounts. This predates the refactor, but step 3a makes it more likely: it applies whenever a donor's only gift is fully refunded. Fixed separately: the engine writes an empty amount to clear it. On 2021 that cleared the two test donors, and repeated full recomputes then updated nothing.
 
 Not exercised live: the New gift, batch, Stripe and import routes. They now reach the rollups through the same created trigger, and are left to the wider integration testing.
 

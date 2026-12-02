@@ -90,6 +90,19 @@ const amountsEqual = (current: Money, next: Money) => {
   );
 };
 
+// Twenty ignores null for a currency field; an empty amount clears it.
+const CLEARED_AMOUNT = { amountMicros: null, currencyCode: '' };
+
+const toWriteback = (definition: RollupDefinition, id: string, next: RollupFields) => ({
+  id,
+  ...Object.fromEntries(
+    Object.entries(next).map(([field, value]) => [
+      field,
+      value === null && definition.fields[field] === 'amount' ? CLEARED_AMOUNT : value,
+    ]),
+  ),
+});
+
 const fieldEqual = (kind: RollupFieldKind, current: unknown, next: unknown) => {
   switch (kind) {
     case 'amount':
@@ -258,7 +271,7 @@ export const recomputeRollup = async (
     );
 
     if (!isUnchanged(definition, current, next)) {
-      writebacks.push({ id, ...next });
+      writebacks.push(toWriteback(definition, id, next));
     }
   }
 

@@ -146,7 +146,15 @@ export const createFakeRollupWorkspace = (
     for (const row of rows) {
       const existing = store[table].find((candidate) => candidate.id === row.id);
       if (existing) {
-        Object.assign(existing, row);
+        for (const [field, value] of Object.entries(row)) {
+          // Like Twenty, ignore null for a composite field such as an amount.
+          const isComposite =
+            typeof existing[field] === 'object' && existing[field] !== null;
+
+          if (!(value === null && isComposite)) {
+            existing[field] = value;
+          }
+        }
       }
     }
 

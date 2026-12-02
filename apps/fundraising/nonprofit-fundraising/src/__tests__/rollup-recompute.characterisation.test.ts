@@ -181,6 +181,9 @@ const EXPECTED_DONOR_P1 = {
   largestGiftAmount: gbp(50),
 };
 
+// Twenty ignores null for an amount, so a cleared amount is written explicitly.
+const CLEARED = { amountMicros: null, currencyCode: '' };
+
 const EXPECTED_DONOR_P4 = {
   id: 'p4',
   lifetimeGiftAmount: gbp(0),
@@ -188,7 +191,7 @@ const EXPECTED_DONOR_P4 = {
   firstGiftDate: '2026-02-20T09:30:00.000Z',
   lastGiftDate: '2026-02-20T09:30:00.000Z',
   lastGiftAmount: { amountMicros: 30_000_000, currencyCode: 'USD' },
-  largestGiftAmount: null,
+  largestGiftAmount: CLEARED,
 };
 
 const EXPECTED_COMPANY_C1 = {
@@ -336,19 +339,39 @@ describe('giving rollups: recompute characterisation', () => {
     ]);
   });
 
+  it('clears the last and largest gift once a donor has no counted gift', async () => {
+    const workspace = freshWorkspace({
+      people: [{ id: 'p4', lastGiftAmount: gbp(30), largestGiftAmount: gbp(30) }],
+      gifts: GIFTS.map((row) =>
+        row.id === 'g4' ? { ...row, refundedAmount: row.amount } : row,
+      ),
+    });
+
+    await recomputeTargets('donor', workspace.client, ['p4']);
+    await recomputeTargets('donor', workspace.client, ['p4']);
+
+    expect(workspace.store.people.find((row) => row.id === 'p4')).toMatchObject({
+      giftCount: 0,
+      lastGiftAmount: CLEARED,
+      largestGiftAmount: CLEARED,
+    });
+    // Once cleared, a further recompute has nothing to write.
+    expect(workspace.writes).toHaveLength(1);
+  });
+
   describe('full recompute resets records that no longer have gifts', () => {
     it.each([
       [
         'donor',
-        { id: 'p9', giftCount: 3, lastGiftDate: '2025-01-01' },
+        { id: 'p9', giftCount: 3, lastGiftDate: '2025-01-01', lastGiftAmount: gbp(20) },
         {
           id: 'p9',
           lifetimeGiftAmount: gbp(0),
           giftCount: 0,
           firstGiftDate: null,
           lastGiftDate: null,
-          lastGiftAmount: null,
-          largestGiftAmount: null,
+          lastGiftAmount: CLEARED,
+          largestGiftAmount: CLEARED,
         },
       ],
       [
