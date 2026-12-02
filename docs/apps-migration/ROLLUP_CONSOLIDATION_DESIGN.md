@@ -1,6 +1,6 @@
 # Rollup consolidation design
 
-Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (steps 2 to 5 done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
+Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (steps 2 to 6 done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
 
 ## 1. Recommendation
 
@@ -92,8 +92,8 @@ Removed (D3). With the gift `created` trigger, every creation path, including St
 
 ### Reconciliation
 
-- **Nightly:** one job, `reconcile-rollups-nightly` with its runner, recomputes all four rollups from a single all-gifts load (fixes F3 and F4). It keeps the existing spread scheduling.
-- **Manual:** one `recompute-rollups` function with an optional `rollups` list replaces the four manual functions. Upgrade notes that mention "the four recompute runs" need updating (D4).
+- **Nightly:** one job, `reconcile-rollups-nightly` with its runner `run-rollup-reconciliation`, recomputes all four rollups from a single all-gifts load (fixes F3 and F4). Company's opportunities are loaded too, so its next deadline and funding period end move on as dates pass. It keeps the existing spread scheduling (03:00, spread across an hour) and the identifiers of the donor job it replaces.
+- **Manual:** one `recompute-rollups` function (`POST /rollups/recompute`) replaces the four manual functions (D4). With no body it recomputes every rollup across the workspace. `rollups` limits it to some of `donor`, `company`, `appeal` and `appealSource`, and `donorIds`, `companyIds`, `appealIds` or `appealSourceIds` limit it to those records. No tracked upgrade notes named the old functions. From a terminal: `twenty app exec -r <remote> --name recompute-rollups --payload '{"body":{}}'`.
 
 ## 5. API cost
 

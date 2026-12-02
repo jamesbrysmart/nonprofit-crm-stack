@@ -26,7 +26,7 @@ vi.mock('src/app-api/twenty-rest-client', () => ({
   },
 }));
 
-import { recomputeRollups } from 'src/rollups/recompute-rollups';
+import { recomputeAllRollups, recomputeRollups } from 'src/rollups/recompute-rollups';
 import {
   recomputeAllAppealRollups,
   recomputeAppealRollups,
@@ -595,5 +595,32 @@ describe('giving rollups: orchestrator', () => {
       'Giving rollup recompute failed (donor: people write refused)',
     );
     expect(writtenRows(workspace).map((row) => row.id)).toEqual(['c1', 'a1', 's1']);
+  });
+
+  // The nightly reconciliation (F3, F4).
+  it('reconciles all four rollups from one load of every gift', async () => {
+    const workspace = freshWorkspace();
+
+    await expect(recomputeAllRollups(workspace.client)).resolves.toEqual({
+      donor: { scannedCount: 2, updatedCount: 2 },
+      company: { scannedCount: 2, updatedCount: 2 },
+      appeal: { scannedCount: 1, updatedCount: 1 },
+      appealSource: { scannedCount: 1, updatedCount: 1 },
+    });
+    expect(workspace.queries.filter((table) => table === 'gifts')).toHaveLength(1);
+  });
+
+  it('moves Company deadlines on once they pass, with no gift or opportunity change', async () => {
+    vi.setSystemTime(new Date('2026-12-02T03:30:00.000Z'));
+    const workspace = freshWorkspace({
+      companies: [{ ...EXPECTED_COMPANY_C1 }, { id: 'c2' }],
+    });
+
+    await recomputeAllRollups(workspace.client, ['company']);
+
+    expect(workspace.store.companies.find((row) => row.id === 'c1')).toMatchObject({
+      nextApplicationDeadline: '2026-12-15',
+      nextFundingPeriodEnd: '2027-06-30',
+    });
   });
 });

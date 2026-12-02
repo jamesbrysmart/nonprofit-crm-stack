@@ -292,7 +292,7 @@ Current reference:
 
 - `apps/fundraising/nonprofit-fundraising/src/rollups/` (one engine and orchestrator for the donor, company, appeal and appeal source rollups; see `docs/apps-migration/ROLLUP_CONSOLIDATION_DESIGN.md`)
 - `apps/fundraising/nonprofit-fundraising/src/logic-functions/refresh-rollups-on-gift-{created,updated,deleted,restored}.ts` (the only route by which gifts update rollups)
-- `apps/fundraising/nonprofit-fundraising/src/logic-functions/recompute-donor-rollups.ts`
+- `apps/fundraising/nonprofit-fundraising/src/logic-functions/run-rollup-reconciliation.ts` (nightly, all four rollups from one load of every gift) and `recompute-rollups.ts` (manual repair and backfill)
 
 Why it matters:
 
