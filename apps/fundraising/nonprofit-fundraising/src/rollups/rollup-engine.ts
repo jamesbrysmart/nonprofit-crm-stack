@@ -29,13 +29,20 @@ import {
 // How a stored field is compared with its recomputed value.
 export type RollupFieldKind = 'amount' | 'count' | 'value';
 
-export type RollupContext = { reportingCurrencyCode: string | null };
+export type RollupContext = {
+  reportingCurrencyCode: string | null;
+  // ISO date, for fields that depend on the current day.
+  today: string;
+};
 
 // Computed fields left undefined are neither compared nor written: money
 // totals stay untouched while no reporting currency is configured.
 export type RollupFields = Record<string, unknown>;
 
-export type RollupDefinition<TFields extends RollupFields = RollupFields> = {
+export type RollupDefinition<
+  TFields extends RollupFields = RollupFields,
+  TExtra = unknown,
+> = {
   name: string;
   relation: GiftRollupRelation;
   // Plural object name, shared by the core GraphQL query and REST batch path.
@@ -44,7 +51,19 @@ export type RollupDefinition<TFields extends RollupFields = RollupFields> = {
   // Targets that currently show rollup values, so a full recompute can reset
   // those that no longer have gifts.
   existingRollupsFilter: Record<string, unknown>;
-  compute: (gifts: RollupGift[], context: RollupContext) => TFields;
+  // Other records a rollup reads besides gifts (Company: its opportunities),
+  // by target id. Called with null for a full recompute; those targets are
+  // then recomputed too.
+  loadExtra?: (
+    client: CoreApiClient,
+    targetIds: string[] | null,
+  ) => Promise<Map<string, TExtra>>;
+  // A method, so any definition is accepted where RollupDefinition is expected.
+  compute(
+    gifts: RollupGift[],
+    context: RollupContext,
+    extra: TExtra | undefined,
+  ): TFields;
 };
 
 export type RollupRunResult = { scannedCount: number; updatedCount: number };
@@ -205,6 +224,7 @@ export const recomputeRollup = async (
   definition: RollupDefinition,
   targetIds: Iterable<string | null | undefined>,
   gifts?: GiftsByTarget,
+  extras?: Map<string, unknown>,
 ): Promise<RollupRunResult> => {
   const ids = collectIds(targetIds);
 
@@ -212,13 +232,15 @@ export const recomputeRollup = async (
     return { scannedCount: 0, updatedCount: 0 };
   }
 
-  const [targets, loadedGifts] = await Promise.all([
+  const [targets, loadedGifts, loadedExtras] = await Promise.all([
     loadTargets(client, definition, ids),
     gifts ?? loadGiftsForTargets(client, { [definition.relation]: ids }),
+    extras ?? definition.loadExtra?.(client, ids),
   ]);
   const giftsByTarget = loadedGifts.get(definition.relation);
   const context: RollupContext = {
     reportingCurrencyCode: getReportingCurrencyCode(),
+    today: new Date().toISOString().slice(0, 10),
   };
   const writebacks: Array<{ id: string } & RollupFields> = [];
 
@@ -229,7 +251,11 @@ export const recomputeRollup = async (
       continue;
     }
 
-    const next = definition.compute(giftsByTarget?.get(id) ?? [], context);
+    const next = definition.compute(
+      giftsByTarget?.get(id) ?? [],
+      context,
+      loadedExtras?.get(id),
+    );
 
     if (!isUnchanged(definition, current, next)) {
       writebacks.push({ id, ...next });
@@ -250,15 +276,21 @@ export const recomputeAllRollup = async (
   definition: RollupDefinition,
   allGifts?: GiftsByTarget,
 ): Promise<RollupRunResult> => {
-  const [gifts, idsWithRollups] = await Promise.all([
+  const [gifts, extras, idsWithRollups] = await Promise.all([
     allGifts ?? loadAllGifts(client, [definition.relation]),
+    definition.loadExtra?.(client, null),
     loadTargetIdsWithRollups(client, definition),
   ]);
 
   return recomputeRollup(
     client,
     definition,
-    [...(gifts.get(definition.relation)?.keys() ?? []), ...idsWithRollups],
+    [
+      ...(gifts.get(definition.relation)?.keys() ?? []),
+      ...(extras?.keys() ?? []),
+      ...idsWithRollups,
+    ],
     gifts,
+    extras ?? new Map(),
   );
 };

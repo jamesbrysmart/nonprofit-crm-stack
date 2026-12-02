@@ -1,6 +1,6 @@
 # Rollup consolidation design
 
-Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (step 2 done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
+Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (steps 2 and 3 done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
 
 ## 1. Recommendation
 
@@ -60,7 +60,7 @@ Unit tests: 39 across the four modules and reporting-currency rollups, all on th
 
 ### Module layout (`src/rollups/`)
 
-As built in step 2: `rollup-gifts.ts` (gift source), `rollup-engine.ts` (definition type, shared helpers and the targeted and full recompute), `definitions/appeal-rollup-definitions.ts`. Amounts with no stored currency are compared in the default currency for every rollup (F5); Donor previously compared them as blank.
+As built in steps 2 and 3: `rollup-gifts.ts` (gift source), `rollup-engine.ts` (definition type, shared helpers and the targeted and full recompute), and `definitions/` (Appeal and Appeal source from one factory, Donor, and Company). Company is the only rollup that reads other records: an optional `loadExtra` hook loads its opportunities, and the engine passes "today" to every compute. Amounts with no stored currency are compared in the default currency for every rollup (F5); Donor previously compared them as blank.
 
 - `gift-rollup-source.ts`: loads gifts for a set of targets with one selection covering every rollup (`id`, `giftDate`, `giftType`, `amount`, `reportingAmount`, `donorId`, `companyId`, `appealId`, `appealSourceId`). It uses `in` filters (supported for UUIDs in the generated client) and groups the results by relation. It also provides an all-gifts loader for full recomputes.
 - `rollup-definition.ts`: the definition type, with the shared helpers used by every rollup: counts toward cash totals, amount equality, date normalisation, chunked target loading, and REST batch upsert with returned-ID checks.
@@ -147,6 +147,12 @@ Verification on 2021 after steps 3 and 6:
 - diff the results.
 
 Differences must be explained by F1 to F3 and nothing else. The snapshot and diff are a scratch script, not app code.
+
+Step 3 result (2026-12-02, 2021 on Twenty v2.65.1, data `fundraising-local`):
+- The old code's full recomputes, run first, left nothing to update.
+- After deploying the new engine, its full recomputes scanned the same targets: 87 donors, 10 companies, 5 appeals and 0 appeal sources. They updated none, because every recomputed value equalled the stored one.
+- The snapshot of every rollup field on 141 people, 26 companies and 5 appeals showed 0 differences.
+- Appeal source has no data on 2021, so it is covered only by the unit tests.
 
 Wait for the testing session's rollup integration test before step 5, which changes when recomputes fire.
 

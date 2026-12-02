@@ -310,6 +310,30 @@ describe('giving rollups: recompute characterisation', () => {
     ]);
   });
 
+  it('company: a deadline falling today is still the next one', async () => {
+    const workspace = freshWorkspace({
+      opportunities: [
+        {
+          id: 'o5',
+          companyId: 'c2',
+          awardedAmount: null,
+          applicationDeadline: '2026-11-25',
+          fundingPeriodEnd: '2026-11-24',
+        },
+      ],
+    });
+
+    await recomputeTargets('company', workspace.client, ['c2']);
+
+    expect(writtenRows(workspace)).toMatchObject([
+      {
+        id: 'c2',
+        nextApplicationDeadline: '2026-11-25',
+        nextFundingPeriodEnd: null,
+      },
+    ]);
+  });
+
   describe('full recompute resets records that no longer have gifts', () => {
     it.each([
       [
