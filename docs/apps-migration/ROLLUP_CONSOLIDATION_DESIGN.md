@@ -1,6 +1,6 @@
 # Rollup consolidation design
 
-Status: agreed 2026-11-25 (decisions in §8); implementation in progress. Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
+Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (step 2 done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
 
 ## 1. Recommendation
 
@@ -48,17 +48,19 @@ Unit tests: 39 across the four modules and reporting-currency rollups, all on th
 
 | # | Finding | Effect | Fixed by the refactor |
 |---|---|---|---|
-| F1 | Stripe recurring gifts recompute only the Donor rollup | Company, Appeal and Appeal source totals miss recurring gifts until something else recomputes them; nothing does nightly | Yes: every caller refreshes all affected rollups |
+| F1 | Stripe recurring gifts recompute only the Donor rollup | Company, Appeal and Appeal source totals miss recurring gifts until something else recomputes them; nothing does nightly | Yes, together with W1: the created trigger refreshes every affected rollup. A rollup can only count a gift that carries its link: renewals now inherit the agreement's fund, appeal and source through the shared gift coding policy (W1, `4e5dd148`, `d2921156`), which the testing review found missing |
 | F2 | Appeal and Appeal source update triggers don't watch `giftType` | Changing a gift to or from gift-in-kind leaves appeal totals wrong | Yes: one watch list |
 | F3 | Only Donor has a nightly reconciliation | Company `nextApplicationDeadline` and `nextFundingPeriodEnd` stay on past dates until an unrelated event; other drift is never repaired | Yes: one nightly job for all |
 | F4 | "Recompute all" loads every gift, then loads them all again per target chunk | Doubles API calls on backfills and the nightly run | Yes: reuse the loaded gifts |
 | F5 | Currency normalisation differs: Donor treats a missing currency as empty; the others substitute the default currency. Company normalises `lastGiftDate` to a date; Appeal keeps the full value | Small, but the same gift can be compared differently per rollup | Yes: one helper each; output formats stay per field |
 | F6 | No gift `created` trigger (known: backlog §2.8) | Gifts created by API, workflow or import never update rollups except Donor overnight | Optional (decision D2) |
-| F7 | Refunds are recorded on the gift (`refundedAmount`) but ignored by every rollup and not watched | Totals are gross of refunds | No: product decision D1 |
+| F7 | Refunds are recorded on the gift (`refundedAmount`) but ignored by every rollup and not watched | Totals are gross of refunds | Yes, as its own step after the refactor (D1, step 3a) |
 
 ## 4. Proposed design
 
 ### Module layout (`src/rollups/`)
+
+As built in step 2: `rollup-gifts.ts` (gift source), `rollup-engine.ts` (definition type, shared helpers and the targeted and full recompute), `definitions/appeal-rollup-definitions.ts`. Amounts with no stored currency are compared in the default currency for every rollup (F5); Donor previously compared them as blank.
 
 - `gift-rollup-source.ts`: loads gifts for a set of targets with one selection covering every rollup (`id`, `giftDate`, `giftType`, `amount`, `reportingAmount`, `donorId`, `companyId`, `appealId`, `appealSourceId`). It uses `in` filters (supported for UUIDs in the generated client) and groups the results by relation. It also provides an all-gifts loader for full recomputes.
 - `rollup-definition.ts`: the definition type, with the shared helpers used by every rollup: counts toward cash totals, amount equality, date normalisation, chunked target loading, and REST batch upsert with returned-ID checks.
@@ -121,6 +123,10 @@ These are the assertions for the testing session's rollup integration test and t
    - `donorCount` = distinct people plus distinct companies across counted gifts.
 6. Unchanged targets are not written. A full recompute resets targets that have rollup values but no remaining gifts.
 7. A gift moved between targets updates both the old and the new target.
+8. Deleting a gift removes it from every rollup it counted in; restoring it adds it back.
+9. After step 3a only: totals are net of refunds (§8 D1).
+
+Post-refactor integration checks (from the testing session's pre-refactor baseline on app-dev v0.1.14, which reproduced F2 and F6): with the direct recompute calls removed, a batch-processed gift still updates every rollup through the created trigger alone; a reporting-value correction and a donor reassignment still propagate; changing a gift to gift in kind removes it from Appeal and Appeal source; a gift created directly through the API updates Company, Appeal and Appeal source without a later edit; deleting and restoring a gift updates every rollup.
 
 ## 7. Implementation plan
 
@@ -129,6 +135,7 @@ Each step is one commit, verified with unit tests, typecheck and build.
 1. **Characterisation tests** for the current compute functions, filling gaps against §6. No behaviour change.
 2. **Shared helpers, gift source and engine**, and port Appeal and Appeal source onto them.
 3. **Port Donor and Company.**
+3a. **Net of refunds (D1).** A separate commit that changes the meaning of the totals, verified with its own snapshot diff, in which every difference must trace to a refunded gift. The gift update trigger also watches `refundedAmount`.
 4. **Orchestrator and direct callers** (fixes F1).
 5. **Trigger consolidation,** with the `updatedFields` short-circuit (fixes F2), and the created trigger if D2 is agreed.
 6. **Single nightly reconciliation and manual recompute** (fixes F3 and F4), and update the upgrade documentation.
@@ -145,7 +152,12 @@ Wait for the testing session's rollup integration test before step 5, which chan
 
 ## 8. Decisions (agreed 2026-11-25)
 
-- **D1. Refunds:** keep today's gross totals during the refactor. Resolve before v1; the user's inclination is donations less refunds, before processing fees. To research: comparable CRMs, and the interaction with reporting amounts.
+- **D1. Refunds:** decided 2026-11-30: totals are donations after refunds, before processing fees. Steps 2 and 3 keep today's gross totals; step 3a applies the change. A gift stores one cumulative `refundedAmount` in its own currency and the latest `refundDate`, with no refunded value in the reporting currency. Proposed rules, to confirm at step 3a:
+  - net reporting value = reporting value × (1 − refunded ÷ amount), at the gift's own rate;
+  - a refund reduces its original gift; rollups have no periods;
+  - a fully refunded gift is not counted (gift count, first and last dates, donor count, largest and last gift); a partially refunded gift counts at its net value;
+  - `lastGiftAmount` is shown net of refunds;
+  - Company `awardedOpportunityAmount` is unaffected.
 - **D2. Gift created trigger:** add it. Gifts count the same way whether created by the app, native Twenty, the API, workflows or imports.
 - **D3. One mechanism:** drop every direct recompute call, New gift included.
   - New gift shows no totals after saving.
