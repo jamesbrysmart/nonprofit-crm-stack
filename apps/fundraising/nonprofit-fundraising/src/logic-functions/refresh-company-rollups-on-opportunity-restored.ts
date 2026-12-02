@@ -6,9 +6,9 @@ import {
 } from 'twenty-sdk/define';
 import {
   getAffectedCompanyIdsFromOpportunityRestore,
-  recomputeCompanyRollups,
 } from 'src/company-rollups/company-rollups';
 import { createCoreApiClient } from 'src/core-api/rate-limit-retry';
+import { recomputeRollups } from 'src/rollups/recompute-rollups';
 
 type OpportunityRollupEventRecord = {
   companyId?: string | null;
@@ -21,15 +21,7 @@ const handler = async (
 ) => {
   const companyIds = batch.events.flatMap(getAffectedCompanyIdsFromOpportunityRestore);
 
-  if (companyIds.length === 0) {
-    return {
-      scannedCompanyCount: 0,
-      updatedCompanyCount: 0,
-      skipped: 'No affected company ids in event batch',
-    };
-  }
-
-  return recomputeCompanyRollups(createCoreApiClient(), companyIds);
+  return recomputeRollups(createCoreApiClient(), { companyId: companyIds });
 };
 
 export default defineLogicFunction({

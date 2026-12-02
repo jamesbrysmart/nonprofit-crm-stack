@@ -1,6 +1,6 @@
 # Rollup consolidation design
 
-Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (steps 2, 3 and 3a done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
+Status: agreed 2026-11-25 (decisions in §8), amended 2026-12-02 after the testing review and the v1 integrity work (W1–W4); implementation in progress (steps 2 to 5 done). Covers the nonprofit-fundraising giving rollups on Person, Company, Appeal and Appeal source. The backend, field model and reporting-currency rules are unchanged; this is a structural refactor that also fixes the inconsistencies found below.
 
 ## 1. Recommendation
 
@@ -161,7 +161,18 @@ Step 3a result (2026-12-02, same environment). 2021 has 5 partially refunded gif
 
 No other field changed. Recording a further refund through `record-gift-refund` updated the donor's last gift amount through the gift update trigger alone within seconds. The trigger now watches `refundedAmount`.
 
-Wait for the testing session's rollup integration test before step 5, which changes when recomputes fire.
+Steps 4 and 5 result (2026-12-02, same environment). The two steps were deployed together, because step 4 alone would leave gift creation waiting for the nightly run. The user chose to run the wider integration testing afterwards rather than wait for the testing session.
+- Plan: 4 gift triggers added, 12 deleted, the rest code updates; nothing destructive.
+- A full recompute after deploying updated nothing, and the snapshot showed 0 differences.
+- Live checks through the REST API, using one disposable gift and a new appeal source (2021's first), each confirmed by the expected change to the rollup fields:
+  - gift created: donor, company, appeal and appeal source updated through the created trigger alone (F1, F6);
+  - changed to gift in kind and back: appeal and appeal source updated too (F2);
+  - moved between appeals with the source cleared, donor reassigned, partial refund, delete and restore: the old and new records updated each time;
+  - an Opportunity award change updated its company through the orchestrator.
+- A full recompute after the checks matched the trigger results exactly (0 differences).
+- That run also found that writing `null` to a currency field leaves the old value in place. A donor left with no counted gifts kept their last and largest gift amounts. This predates the refactor, but step 3a makes it more likely: it applies whenever a donor's only gift is fully refunded. Fixed separately: the engine clears an amount explicitly.
+
+Not exercised live: the New gift, batch, Stripe and import routes. They now reach the rollups through the same created trigger, and are left to the wider integration testing.
 
 ## 8. Decisions (agreed 2026-11-25)
 

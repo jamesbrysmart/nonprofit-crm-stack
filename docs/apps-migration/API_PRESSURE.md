@@ -290,11 +290,9 @@ Design warning:
 
 Current reference:
 
-- `apps/fundraising/nonprofit-fundraising/src/donor-rollups/donor-rollups.ts`
+- `apps/fundraising/nonprofit-fundraising/src/rollups/` (one engine and orchestrator for the donor, company, appeal and appeal source rollups; see `docs/apps-migration/ROLLUP_CONSOLIDATION_DESIGN.md`)
+- `apps/fundraising/nonprofit-fundraising/src/logic-functions/refresh-rollups-on-gift-{created,updated,deleted,restored}.ts` (the only route by which gifts update rollups)
 - `apps/fundraising/nonprofit-fundraising/src/logic-functions/recompute-donor-rollups.ts`
-- `apps/fundraising/nonprofit-fundraising/src/logic-functions/refresh-donor-rollups-on-gift-updated.ts`
-- `apps/fundraising/nonprofit-fundraising/src/logic-functions/create-manual-gift.ts`
-- `apps/fundraising/nonprofit-fundraising/src/batch-processing/batch-processing.executor.ts`
 
 Why it matters:
 

@@ -87,13 +87,3 @@ export const recomputeAllRollups = async (
 
   return runEach(names, (name) => recomputeAllRollup(client, ROLLUPS[name], gifts));
 };
-
-// The rollup targets a gift is linked to.
-export const rollupTargetsOfGifts = (
-  gifts: Array<Partial<Record<keyof RollupTargetIds, string | null | undefined>>>,
-): RollupTargetIds => ({
-  donorId: collectIds(gifts.map((gift) => gift.donorId)),
-  companyId: collectIds(gifts.map((gift) => gift.companyId)),
-  appealId: collectIds(gifts.map((gift) => gift.appealId)),
-  appealSourceId: collectIds(gifts.map((gift) => gift.appealSourceId)),
-});
