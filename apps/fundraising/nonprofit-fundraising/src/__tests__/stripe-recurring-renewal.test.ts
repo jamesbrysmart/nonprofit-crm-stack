@@ -9,7 +9,6 @@ vi.mock('src/core-api/rate-limit-retry', async (original) => ({
   ...(await original<typeof import('src/core-api/rate-limit-retry')>()),
   createCoreApiClient: () => ({ query: api.query, mutation: api.mutation }),
 }));
-vi.mock('src/donor-rollups/donor-rollups', () => ({ recomputeDonorRollups: vi.fn() }));
 
 import { updateStripeDonationFormRecurringInvoicePaymentGiftStagingWithDependencies as handleInvoicePayment } from 'src/stripe/stripe-donation-form-staging';
 import { createGiftViaRowFallback } from 'src/batch-processing/batch-processing.executor.support';

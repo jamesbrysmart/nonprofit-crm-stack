@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   query: vi.fn(),
   mutation: vi.fn(),
   persist: vi.fn(),
-  effects: vi.fn(),
 }));
 
 vi.mock('twenty-client-sdk/core', () => ({
@@ -22,15 +21,6 @@ vi.mock('src/app-api/twenty-rest-client', () => ({
 vi.mock('src/gift-staging/gift-staging-bulk-writeback', () => ({
   persistGiftStagingBatchUpserts: mocks.persist,
 }));
-vi.mock(
-  'src/batch-processing/batch-processing.executor.effects',
-  async (original) => ({
-    ...(await original<
-      typeof import('src/batch-processing/batch-processing.executor.effects')
-    >()),
-    runBatchProcessingSideEffects: mocks.effects,
-  }),
-);
 
 import {
   executeBatchGiftProcessing,
@@ -106,7 +96,6 @@ beforeEach(() => {
   mocks.post.mockResolvedValue({ data: { createGifts: [{ id: 'gift_1' }] } });
   mocks.mutation.mockResolvedValue({ updatePerson: { id: 'person_1' } });
   mocks.persist.mockResolvedValue(undefined);
-  mocks.effects.mockResolvedValue(undefined);
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -299,7 +288,6 @@ describe('gift execution commit boundary', () => {
     expect(result.writeback.errorDetail).toContain('Reconcile');
     expect(mocks.post).toHaveBeenCalledOnce();
     expect(mocks.mutation).not.toHaveBeenCalled();
-    expect(mocks.effects).not.toHaveBeenCalled();
   });
 
   it('does not split and replay a chunk after its committed response is lost', async () => {

@@ -4,7 +4,6 @@ import {
   extractConnectionNodes,
   extractMutationRecord,
 } from 'src/core-api/core-api-results';
-import { recomputeDonorRollups } from 'src/donor-rollups/donor-rollups';
 import { buildGiftName } from 'src/gifts/gift-name';
 import { advanceRecurringAgreementExpectation } from 'src/recurring/recurring.service';
 import {
@@ -456,16 +455,6 @@ export const recordStripeRecurringPaymentGift = async (
     agreement.id,
     giftDate,
   );
-
-  try {
-    await recomputeDonorRollups(client, [donorId]);
-  } catch (error) {
-    console.warn(
-      'Non-blocking donor rollup recompute failed after Stripe recurring gift create',
-      donorId,
-      error instanceof Error ? error.message : String(error),
-    );
-  }
 
   return {
     created: true,

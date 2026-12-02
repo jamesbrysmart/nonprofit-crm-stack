@@ -1,11 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { CoreApiClient } from 'twenty-client-sdk/core';
 import type { TrustedStripeEvent } from 'src/stripe/stripe-event-router';
-
-vi.mock('src/donor-rollups/donor-rollups', () => ({
-  recomputeDonorRollups: vi.fn(),
-}));
-
 import { routeTrustedStripeEvent } from 'src/stripe/stripe-event-router';
 
 type RecordData = { id: string; sourceFingerprint: string };

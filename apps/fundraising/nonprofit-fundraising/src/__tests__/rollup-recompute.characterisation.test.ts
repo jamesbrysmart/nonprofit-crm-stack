@@ -26,6 +26,7 @@ vi.mock('src/app-api/twenty-rest-client', () => ({
   },
 }));
 
+import { recomputeRollups } from 'src/rollups/recompute-rollups';
 import {
   recomputeAllAppealRollups,
   recomputeAppealRollups,
@@ -510,5 +511,66 @@ describe('giving rollups: recompute characterisation', () => {
         refundedAmount: gbp(50),
       });
     });
+  });
+});
+
+// The orchestrator every trigger and reconciliation goes through (design §4).
+describe('giving rollups: orchestrator', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-25T12:00:00.000Z'));
+    vi.stubEnv('REPORTING_CURRENCY', 'GBP');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    workspaceRef.current = null;
+  });
+
+  const G1_TARGETS = {
+    donorId: ['p1'],
+    companyId: ['c1'],
+    appealId: ['a1'],
+    appealSourceId: ['s1'],
+  };
+
+  it('recomputes all four rollups of a gift from one gift load', async () => {
+    const workspace = freshWorkspace();
+
+    await recomputeRollups(workspace.client, G1_TARGETS);
+
+    expect(writtenRows(workspace)).toEqual([
+      EXPECTED_DONOR_P1,
+      EXPECTED_COMPANY_C1,
+      EXPECTED_APPEAL_A1,
+      EXPECTED_SOURCE_S1,
+    ]);
+    expect(workspace.queries.filter((table) => table === 'gifts')).toHaveLength(1);
+  });
+
+  it('skips rollups with no targets', async () => {
+    const workspace = freshWorkspace();
+
+    await expect(recomputeRollups(workspace.client, { appealId: ['a1'] })).resolves.toEqual({
+      appeal: { scannedCount: 1, updatedCount: 1 },
+    });
+    await expect(recomputeRollups(workspace.client, {})).resolves.toEqual({});
+  });
+
+  it('finishes the other rollups when one fails, then reports the failure', async () => {
+    const workspace = freshWorkspace();
+
+    workspaceRef.current = {
+      postTwentyRest: (input) =>
+        input.path.includes('/people')
+          ? Promise.reject(new Error('people write refused'))
+          : workspace.postTwentyRest(input),
+    };
+
+    await expect(recomputeRollups(workspace.client, G1_TARGETS)).rejects.toThrow(
+      'Giving rollup recompute failed (donor: people write refused)',
+    );
+    expect(writtenRows(workspace).map((row) => row.id)).toEqual(['c1', 'a1', 's1']);
   });
 });

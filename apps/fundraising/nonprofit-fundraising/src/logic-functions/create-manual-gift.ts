@@ -1,10 +1,6 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction, type RoutePayload } from 'twenty-sdk/define';
 import { extractMutationRecord, extractQueryRecord } from 'src/core-api/core-api-results';
-import { recomputeAppealRollups } from 'src/appeal-rollups/appeal-rollups';
-import { recomputeAppealSourceRollups } from 'src/appeal-source-rollups/appeal-source-rollups';
-import { recomputeCompanyRollups } from 'src/company-rollups/company-rollups';
-import { recomputeDonorRollups } from 'src/donor-rollups/donor-rollups';
 import { buildGiftAidIntake } from 'src/gift-aid/gift-aid-intake';
 import { isRecurringAgreementForDonor } from 'src/recurring/recurring.model';
 import {
@@ -501,54 +497,6 @@ export const createManualGiftHandler = async (
       recurringAgreementId,
       normalizeRequiredGiftDate(body.giftDate),
     );
-  }
-
-  if (donorId) {
-    try {
-      await recomputeDonorRollups(client, [donorId]);
-    } catch (error) {
-      console.warn(
-        'Non-blocking donor rollup recompute failed after manual gift create',
-        donorId,
-        error instanceof Error ? error.message : String(error),
-      );
-    }
-  }
-
-  if (companyId) {
-    try {
-      await recomputeCompanyRollups(client, [companyId]);
-    } catch (error) {
-      console.warn(
-        'Non-blocking company rollup recompute failed after manual gift create',
-        companyId,
-        error instanceof Error ? error.message : String(error),
-      );
-    }
-  }
-
-  if (appealId !== '') {
-    try {
-      await recomputeAppealRollups(client, [appealId]);
-    } catch (error) {
-      console.warn(
-        'Non-blocking appeal rollup recompute failed after manual gift create',
-        appealId,
-        error instanceof Error ? error.message : String(error),
-      );
-    }
-  }
-
-  if (appealSourceId !== '') {
-    try {
-      await recomputeAppealSourceRollups(client, [appealSourceId]);
-    } catch (error) {
-      console.warn(
-        'Non-blocking appeal source rollup recompute failed after manual gift create',
-        appealSourceId,
-        error instanceof Error ? error.message : String(error),
-      );
-    }
   }
 
   return {

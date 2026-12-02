@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
   query: vi.fn(),
   mutation: vi.fn(),
   persist: vi.fn(),
-  effects: vi.fn(),
 }));
 
 vi.mock('twenty-client-sdk/core', () => ({
@@ -21,15 +20,6 @@ vi.mock('src/app-api/twenty-rest-client', () => ({
 vi.mock('src/gift-staging/gift-staging-bulk-writeback', () => ({
   persistGiftStagingBatchUpserts: mocks.persist,
 }));
-vi.mock(
-  'src/batch-processing/batch-processing.executor.effects',
-  async (original) => ({
-    ...(await original<
-      typeof import('src/batch-processing/batch-processing.executor.effects')
-    >()),
-    runBatchProcessingSideEffects: mocks.effects,
-  }),
-);
 
 import {
   GIFT_STAGING_PROCESSING_ROW_SELECTION,
@@ -52,7 +42,6 @@ beforeEach(() => {
   mocks.query.mockResolvedValue({});
   mocks.post.mockResolvedValue({ data: { createGifts: [{ id: 'gift_1' }] } });
   mocks.persist.mockResolvedValue(undefined);
-  mocks.effects.mockResolvedValue(undefined);
 });
 
 describe('processing row selection', () => {

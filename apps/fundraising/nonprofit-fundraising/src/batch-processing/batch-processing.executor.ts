@@ -16,7 +16,6 @@ import {
 } from './batch-processing.executor.support';
 import {
   finalizeBatchExecutionMetrics,
-  runBatchProcessingSideEffects,
 } from './batch-processing.executor.effects';
 import type { BatchProcessingRow } from './batch-processing.types';
 import { normalizeString } from 'src/utils/normalize-string';
@@ -373,10 +372,6 @@ export const executeSingleGiftProcessing = async (
         : 'Staging reconciliation failed after processing';
   }
 
-  if ('committedGiftId' in writeback) {
-    await runBatchProcessingSideEffects([writeback]);
-  }
-
   return {
     writeback,
     stagingWritebackSucceeded,
@@ -430,7 +425,6 @@ export const executeBatchGiftProcessing = async (
     );
   }
 
-  await runBatchProcessingSideEffects(result.successfulWritebacks);
   finalizeBatchExecutionMetrics({
     successfulWritebacks: result.successfulWritebacks,
     failedWritebacks: result.failedWritebacks,

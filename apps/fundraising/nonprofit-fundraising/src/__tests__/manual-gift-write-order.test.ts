@@ -7,12 +7,6 @@ const api = vi.hoisted(() => ({ query: vi.fn(), mutation: vi.fn() }));
 vi.mock('src/core-api/rate-limit-retry', () => ({
   createCoreApiClient: () => ({ query: api.query, mutation: api.mutation }),
 }));
-vi.mock('src/donor-rollups/donor-rollups', () => ({ recomputeDonorRollups: vi.fn() }));
-vi.mock('src/company-rollups/company-rollups', () => ({ recomputeCompanyRollups: vi.fn() }));
-vi.mock('src/appeal-rollups/appeal-rollups', () => ({ recomputeAppealRollups: vi.fn() }));
-vi.mock('src/appeal-source-rollups/appeal-source-rollups', () => ({
-  recomputeAppealSourceRollups: vi.fn(),
-}));
 
 import { createManualGiftHandler } from 'src/logic-functions/create-manual-gift';
 

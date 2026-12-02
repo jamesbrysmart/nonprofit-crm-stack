@@ -9,7 +9,6 @@ const mocks = vi.hoisted(() => ({
   mutation: vi.fn(),
   post: vi.fn(),
   persist: vi.fn(),
-  effects: vi.fn(),
 }));
 
 vi.mock('src/core-api/rate-limit-retry', async (original) => ({
@@ -20,16 +19,6 @@ vi.mock('src/app-api/twenty-rest-client', () => ({ postTwentyRest: mocks.post })
 vi.mock('src/gift-staging/gift-staging-bulk-writeback', () => ({
   persistGiftStagingBatchUpserts: mocks.persist,
 }));
-vi.mock(
-  'src/batch-processing/batch-processing.executor.effects',
-  async (original) => ({
-    ...(await original<
-      typeof import('src/batch-processing/batch-processing.executor.effects')
-    >()),
-    runBatchProcessingSideEffects: mocks.effects,
-  }),
-);
-vi.mock('src/donor-rollups/donor-rollups', () => ({ recomputeDonorRollups: vi.fn() }));
 
 import { processGiftStagingRows } from 'src/gift-staging-review/gift-ready-check.service';
 import { updateBatchGiftCodingHandler } from 'src/logic-functions/update-batch-gift-coding';

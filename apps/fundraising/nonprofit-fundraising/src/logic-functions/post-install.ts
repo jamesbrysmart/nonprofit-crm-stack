@@ -1,9 +1,5 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { definePostInstallLogicFunction } from 'twenty-sdk/define';
-import {
-  collectCompanyIds,
-  recomputeCompanyRollups,
-} from 'src/company-rollups/company-rollups';
 import { extractConnectionNodes } from 'src/core-api/core-api-results';
 import type {
   AppealSourceSummary,
@@ -3453,10 +3449,6 @@ const handler = async (): Promise<void> => {
     client,
     peopleByEmail,
     companiesByName,
-  );
-  await recomputeCompanyRollups(
-    client,
-    collectCompanyIds([...companiesByName.values()].map((company) => company.id)),
   );
 
   await seedGiftStagings(client, peopleByEmail, batchesByName);
