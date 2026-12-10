@@ -6,11 +6,7 @@ Audience: Product, engineering, and AI tooling
 
 This note defines the expected runtime behaviour of the Gift Aid service layer for v1.
 
-Use it alongside:
-
-- [gift-aid.md](/home/jamesbryant/workspace/dev-stack/docs/features/gift-aid.md)
-- [gift-aid-implementation-shape.md](/home/jamesbryant/workspace/dev-stack/docs/features/gift-aid-implementation-shape.md)
-- [gift-aid-schema-state.md](/home/jamesbryant/workspace/dev-stack/docs/features/gift-aid-schema-state.md)
+It predates the Gift Aid extension, which now implements these rules; where they differ, the [extension code and setup notes](../SETUP.md) describe current behaviour.
 
 The aim is to keep the operational model deterministic, automated on the happy path, and easy to reason about.
 
@@ -285,6 +281,5 @@ Routine service behaviour in v1 must not:
 
 ## 11. Related Docs
 
-- `docs/features/gift-aid.md`
-- `docs/features/gift-aid-implementation-shape.md`
-- `docs/features/gift-aid-schema-state.md`
+- [Gift Aid setup and validation](../SETUP.md)
+- [HMRC integration shape](hmrc-integration-shape.md)

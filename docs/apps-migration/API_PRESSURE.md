@@ -85,13 +85,7 @@ Migration implication:
 
 ## 3. Repo Learnings Already Captured
 
-This repo already contains concrete operational learning from fundraising-service spikes and batch-processing work.
-
-Most important current references:
-
-- `docs/runbooks/OPERATIONS_RUNBOOK.md`
-- `docs/solutions/gift-batch-processing.md`
-- `docs/spikes/gift-batch-processing-continuity.md`
+The lessons below come from earlier fundraising-service and batch-processing spikes. Those notes were retired in December 2026 and remain in git history.
 
 Current working lessons:
 
@@ -419,9 +413,5 @@ This doc should stay concise and architectural. It should not become a dump of e
 
 ## 10. Related Docs
 
-- [`OVERVIEW.md`](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/OVERVIEW.md)
-- [`APP_RUNTIME_ARCHITECTURE.md`](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/APP_RUNTIME_ARCHITECTURE.md)
-- [`MIGRATION_WORKING_PATTERNS.md`](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/MIGRATION_WORKING_PATTERNS.md)
-- [`docs/runbooks/OPERATIONS_RUNBOOK.md`](/home/jamesbryant/workspace/dev-stack/docs/runbooks/OPERATIONS_RUNBOOK.md)
-- [`docs/solutions/gift-batch-processing.md`](/home/jamesbryant/workspace/dev-stack/docs/solutions/gift-batch-processing.md)
-- [`docs/spikes/gift-batch-processing-continuity.md`](/home/jamesbryant/workspace/dev-stack/docs/spikes/gift-batch-processing-continuity.md)
+- [`MIGRATION_WORKING_PATTERNS.md`](MIGRATION_WORKING_PATTERNS.md)
+- [`ROLLUP_CONSOLIDATION_DESIGN.md`](ROLLUP_CONSOLIDATION_DESIGN.md)

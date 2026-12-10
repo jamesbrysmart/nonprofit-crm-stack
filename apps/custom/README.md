@@ -2,11 +2,11 @@
 
 Org-specific extensions that should remain isolated from reusable modules.
 
-## Creating a Twenty App (placeholder)
-- Prefer `create-twenty-app` or a local `twenty-sdk` setup for scaffolding.
-- Keep app code in its own folder under `apps/custom/<org-or-feature>/`.
+## Creating a Twenty App
+- Scaffold with `twenty app init` (the standalone CLI) and follow [TWENTY_APP_DEV_WORKFLOW.md](../../docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md).
+- Keep app code in its own folder under `apps/custom/<org-or-feature>/`; build on the core app's objects rather than copying them.
 - Store runtime variables in the app config; do not hardcode API keys.
-- Use `twenty app sync` to deploy to a workspace.
+- Use `twenty app plan` then `twenty app apply` with an explicit remote to deploy to a workspace.
 - Add a minimal test or smoke script where practical; run it before syncing.
 
 ## Custom Code Best Practices (draft)

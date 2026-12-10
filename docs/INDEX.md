@@ -1,78 +1,27 @@
 # Docs Index
 
-Goal: make `docs/` easy to navigate, reduce drift, and make the current app-first posture obvious.
+The first stop for repository guidance. Current product decisions and priorities are in [product/PRODUCT_DIRECTION.md](product/PRODUCT_DIRECTION.md); technical detail sits in the documents below.
 
-Use this file as the first stop when a session needs repo guidance.
+## Product
 
-## Current Canonical Docs
+- [product/PRODUCT_DIRECTION.md](product/PRODUCT_DIRECTION.md): canonical product source. Principles, architecture, agreed decisions, current priorities and areas under discussion.
+- [product/FUNDRAISING_WORKING_GUIDE.md](product/FUNDRAISING_WORKING_GUIDE.md): how the product behaves for users, including imports, donor matching and the gift coding policy.
 
-- `PROJECT_CONTEXT.md`
-  Product thesis, module scope, principles, and roadmap framing.
-- [`TESTING.md`](TESTING.md)
-  Fundraising app testing strategy, product guarantees and validation guidance.
-- `UX_UI.md`
-  Current UX and interface guidance for our code.
-- `apps-migration/INDEX.md`
-  Current fundraising app and migration-related source map.
-- `apps-migration/OVERVIEW.md`
-  Strategic framing for the move away from the old hybrid service model.
-- `apps-migration/TWENTY_APP_DEV_WORKFLOW.md`
-  Repo-local workflow guidance for current Twenty app work.
+## Building and testing the app
 
-## Runbooks
+- [apps-migration/INDEX.md](apps-migration/INDEX.md): technical documents for the fundraising app: workflow, platform reference, designs and the hardening backlog.
+- [TESTING.md](TESTING.md): product guarantees and how to choose test evidence.
+- [UX_UI.md](UX_UI.md): interface principles and as-built notes for our front components.
+- [TWENTY_EXTENSIBILITY_WATCH.md](TWENTY_EXTENSIBILITY_WATCH.md): Twenty platform changes relevant to the app.
 
-- `runbooks/OPERATIONS_RUNBOOK.md`
-  Legacy runtime status note. Do not treat it as the default local development path unless the task is explicitly about the old integrated Docker workflow.
-- `runbooks/METADATA_RUNBOOK.md`
-  Current metadata notes. Validate against app-owned metadata code before trusting historical service-script guidance.
-- `runbooks/USER_RUNBOOK.md`
-  Historical operator workflow note. Treat cautiously unless refreshed.
+App-level setup lives with each app: [nonprofit-fundraising](../apps/fundraising/nonprofit-fundraising/README.md) and [Gift Aid](../apps/fundraising/gift-aid/README.md).
 
-## Fundraising App Docs
+## Design inputs
 
-- `apps-migration/INDEX.md`
-  Entry point for current fundraising app docs.
-- `apps-migration/APP_DEPLOYMENT_RUNBOOK.md`
-  Current lightweight install/upgrade runbook for deploying the shared fundraising app into client workspaces.
-- `apps-migration/APP_DEPLOYMENT_LEDGER.md`
-  Lightweight shared-app deployment records for client workspaces.
-- `apps-migration/APP_DEPLOYMENT_CHECKLIST_TEMPLATE.md`
-  Short operator-facing checklist template for live deployment sessions.
-- `apps-migration/CLIENT_WORKSPACE_OPERATIONS_MODEL.md`
-  Lightweight umbrella note for how shared app releases, workspace configuration, extension apps, and other client-workspace layers fit together.
-- `apps-migration/MIGRATION_WORKING_PATTERNS.md`
-  Working patterns discovered while implementing the app.
-- `apps-migration/UI_COMPONENTS_CATALOG.md`
-  Current UI blocks and reuse candidates.
-- `apps-migration/TWENTY_NATIVE_REFERENCE.md`
-  Code-first reference map for Twenty-native app surfaces.
+Notes written before the current app, kept for the product discussions they inform. They are not decisions.
 
-## Feature And Solution Notes
+- [features/households.md](features/households.md), [features/gift-receipts.md](features/gift-receipts.md), [features/campaigns-appeals.md](features/campaigns-appeals.md), [features/recurring-donations.md](features/recurring-donations.md), [features/donation-reconciliation.md](features/donation-reconciliation.md)
 
-- `features/`
-  Feature-level product notes. Some files still contain legacy service assumptions and should be read critically.
-- `solutions/`
-  As-built or cross-feature solution notes. Validate runtime assumptions against the current app code.
+## Legacy
 
-## Product Guidance
-
-- `product/FUNDRAISING_WORKING_GUIDE.md`
-  Working product guide for explaining current fundraising-app behavior through admin/user walkthroughs ahead of polished user documentation.
-
-## Legacy / Retirement Candidates
-
-These docs are no longer good default entrypoints and should not be treated as current architecture without verification:
-
-- `DOCKER_ENV_APPROACH.md`
-- `FUNDRAISING_COMPANION.md`
-- `FUNDRAISING_DATA_MODEL.md`
-
-## Reading Rule
-
-If a doc tells you to use:
-
-- `services/fundraising-service` as the default runtime,
-- `http://localhost:3000` or `http://localhost:4000` as the normal local path,
-- nginx gateway routing as the standard product entrypoint,
-
-treat that guidance as legacy unless another current doc explicitly says otherwise.
+`services/fundraising-service` is the retired hybrid runtime. Guidance that treats it, the nginx gateway or `localhost:3000`/`localhost:4000` as the normal local setup is legacy; its documents were removed in December 2026 and remain in git history.

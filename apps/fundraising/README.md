@@ -1,3 +1,4 @@
-# Fundraising Apps
+# Fundraising apps
 
-Extensions owned by the fundraising module (Gift Aid, receipts, reconciliation).
+- [nonprofit-fundraising](nonprofit-fundraising/README.md): the core app.
+- [gift-aid](gift-aid/README.md): optional UK Gift Aid extension.

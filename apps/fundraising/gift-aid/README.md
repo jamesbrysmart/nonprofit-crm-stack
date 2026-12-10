@@ -1,34 +1,25 @@
-# My Twenty App
+# Gift Aid for Fundraising for Twenty
 
-Describe your app in one or two sentences.
+An optional extension that adds UK Gift Aid to Fundraising for Twenty (`../nonprofit-fundraising`). Install Fundraising first; this app depends on its Gift and Person records.
 
-## Features
+## Status
 
-List the top things your app does, for example:
+Gift Aid is off the core v1 critical path ([PRODUCT_DIRECTION.md](../../../docs/product/PRODUCT_DIRECTION.md)); work resumes when there is demand.
 
-- Feature one
-- Feature two
-- Feature three
+| Works today | Not yet |
+| --- | --- |
+| Declarations per donor, with revoked, insufficient and superseded states, and a Gift Aid tab on Person | HMRC submission: present but disabled and set to a mock response |
+| Eligibility on each gift, re-checked when gifts change, with a reason and a review view | An HMRC-compatible spreadsheet export |
+| Draft and finalised claim batches; refunds blocked on finalised claims | Four-year claim window, small donations scheme, aggregation, donor-benefit rules |
+| Declaration capture in core's New gift, staging and donation forms when `GIFT_AID_ENABLED` is on | A recovery path for refunds after a claim and overlapping finalisation |
 
-## Getting started
+## Documentation
 
-Setup instructions live in [SETUP.md](SETUP.md).
+- [SETUP.md](SETUP.md): installation, validation and deferred hardening.
+- [docs/gift-aid-service-behaviour.md](docs/gift-aid-service-behaviour.md): eligibility, claim and freeze rules.
+- [docs/hmrc-integration-shape.md](docs/hmrc-integration-shape.md), [docs/hmrc-charities-online-phase-1.md](docs/hmrc-charities-online-phase-1.md) and [docs/hmrc-charities-online-runbook.md](docs/hmrc-charities-online-runbook.md): HMRC Charities Online research and spike evidence for live submission.
+- [CHANGELOG.md](CHANGELOG.md).
 
-## Publishing
+## Platform notes
 
-The `Publish` workflow (`.github/workflows/publish.yml`) publishes the app to npm with provenance using [npm trusted publishing](https://docs.npmjs.com/trusted-publishers). To publish:
-
-1. On npmjs.com register this repository as a trusted publisher of your package, pointing at the `publish.yml` workflow.
-2. Bump the version in `package.json`, then push a version tag (e.g. `git tag v1.0.0 && git push --tags`) or run the workflow manually from the Actions tab.
-
-Publishing with provenance is also how you prove ownership when claiming your app in a Twenty marketplace.
-
-## Changelog
-
-Notable changes are documented in [CHANGELOG.md](CHANGELOG.md).
-
-## Learn more
-
-- [Twenty Apps documentation](https://docs.twenty.com/developers/extend/apps/getting-started/quick-start)
-- [Twenty CLI reference](https://docs.twenty.com/developers/extend/apps/operations/cli)
-- [Discord](https://discord.gg/cx5n4Jzs57)
+The extension owns its own relationships to core's Gift and Person, places its fields in core's Gift details view and reacts to gift changes. It can't add a tab to core's Gift page. See the cross-app lessons in [TWENTY_APP_DEV_WORKFLOW.md §9](../../../docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md#9-cross-app-lessons-from-gift-aid).

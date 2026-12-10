@@ -752,7 +752,7 @@ This note treats that as the most plausible eventual product shape based on curr
 
 ## Relationship to other docs
 
-- [gift-aid.md](/home/jamesbryant/workspace/dev-stack/docs/features/gift-aid.md) remains the source for Gift Aid product scope and operating model.
-- [hmrc-charities-online-phase-1.md](/home/jamesbryant/workspace/dev-stack/docs/spikes/hmrc-charities-online-phase-1.md) remains the source for the standalone HMRC technical spike and test evidence.
+- [Gift Aid service behaviour](gift-aid-service-behaviour.md) describes the eligibility and claim rules.
+- [hmrc-charities-online-phase-1.md](hmrc-charities-online-phase-1.md) remains the source for the standalone HMRC technical spike and test evidence.
 
 This note exists to connect those two areas at the integration boundary without prematurely locking the broader feature docs to a fully implemented schema.

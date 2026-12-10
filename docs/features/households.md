@@ -1,6 +1,8 @@
 # Households & Donor Relationships — Lean, Modular Design (UK-first)
 
-**Purpose:** Implementation-focused guidance for modelling households, person–organisation affiliations, and (later) person–person relationships in a **lean nonprofit CRM** for **small–mid orgs**, launching UK-first but globally aware. Use alongside `docs/PROJECT_CONTEXT.md` (data principles) and `docs/features/gift-receipts.md` / `recurring-donations.md` to keep data and stewardship behaviour aligned.
+> **Status: design input, not an agreed decision.** Written before the current app and partly assumes the retired fundraising service. Current direction and decisions are in [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
+
+**Purpose:** Implementation-focused guidance for modelling households, person–organisation affiliations, and (later) person–person relationships in a **lean nonprofit CRM** for **small–mid orgs**, launching UK-first but globally aware. Use alongside [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md) (data principles) and `docs/features/gift-receipts.md` / `recurring-donations.md` to keep data and stewardship behaviour aligned.
 
 ---
 

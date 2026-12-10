@@ -212,8 +212,7 @@ This note is implementation-facing, but it follows the same broad posture as the
 
 Use this note alongside:
 
-- [PRODUCT_REVIEW.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/PRODUCT_REVIEW.md)
-- [PILOT_APP_IMPLEMENTATION_PLAN.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/PILOT_APP_IMPLEMENTATION_PLAN.md)
+- [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md)
 - [MIGRATION_WORKING_PATTERNS.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/MIGRATION_WORKING_PATTERNS.md)
 
 ## Next step

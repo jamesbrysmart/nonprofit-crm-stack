@@ -1,5 +1,7 @@
 # JustGiving Integration Spike
 
+> **Status: research for a possible provider extension, not an agreed decision.** Current direction and decisions are in [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
+
 _Status: provisional design note_  
 _Scope: bounded integration spike, not production build_
 

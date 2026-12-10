@@ -1,5 +1,7 @@
 # Campaigns, Appeals & Donor Engagement — Lean Design (Repo Spec)
 
+> **Status: design input, not an agreed decision.** Written before the current app and partly assumes the retired fundraising service. Current direction and decisions are in [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
+
 **Purpose:** Define a simple, robust data model and workflows for donation attribution and appeal performance in the Fundraising module, plus an integrations-first Marketing module for advanced engagement (segments, sends, journeys) without building a full marketing suite. Target users: small–mid nonprofits (UK-first, global-ready).
 
 ---

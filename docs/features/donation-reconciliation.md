@@ -1,5 +1,7 @@
 # Donation Reconciliation — Lean Design (Repo Spec)
 
+> **Status: design input, not an agreed decision.** Written before the current app and partly assumes the retired fundraising service. Current direction and decisions are in [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
+
 **Purpose:**  
 Define a **lightweight, flexible** approach to donation reconciliation for small–mid-sized nonprofits, addressing one of the most persistent administrative pain points in fundraising CRMs: **ensuring CRM donation data matches financial reality** across multiple sources.  
 This feature aims to **reduce manual effort, detect discrepancies early, and improve trust in financial data** without building a full accounting system.

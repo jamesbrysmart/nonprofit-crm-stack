@@ -1,5 +1,7 @@
 # Recurring Donations — Lean, Modular Design (UK Focus)
 
+> **Status: design input, not an agreed decision.** Written before the current app and partly assumes the retired fundraising service. Current direction and decisions are in [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
+
 **Purpose:** Outline the target experience and technical framing for recurring donations in our lean managed-extension stack. Audience: engineers, product, and AI tooling that assist implementation.
 
 **Scope:** Forward-looking guide. Treat structures as provisional until Phase 1 spikes land.
@@ -93,7 +95,7 @@ Define thresholds (e.g., failure counts, timing) during Phase 1 implementation.
 ## Best Practices (What to Build First)
 
 ### 1. Provider-led scheduling & webhook sync
-- Lean on Stripe Subscriptions and GoCardless Subscriptions/Mandates for cadence, retries, card updates, and compliance. See `docs/DONATION_CONNECTOR_SCAFFOLDING.md` for connector design.
+- Lean on Stripe Subscriptions and GoCardless Subscriptions/Mandates for cadence, retries, card updates, and compliance.
 - Treat webhooks as authoritative; build idempotency keyed on `providerEventId` and `providerPaymentId`.
 
 ### 2. Explicit agreement object
@@ -224,7 +226,3 @@ Store `providerEventId` + `providerPaymentId` with a payload hash; log processin
 - 100% of first payments receipted automatically; annual statement job runs without errors.
 - Provider retry + outreach improves recovery rate ≥ 15% vs. no-dunning baseline.
 - Admins report they can manage recurring programs without spreadsheets.
-
----
-
-Cross-reference: `docs/DONATION_CONNECTOR_SCAFFOLDING.md`, `docs/METADATA_RUNBOOK.md`, `DECISIONS.md` (D-0000, D-0015), `docs/TWENTY_GIFTS_API.md`.

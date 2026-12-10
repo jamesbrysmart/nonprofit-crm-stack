@@ -42,7 +42,7 @@ Look here first:
 - [services/twenty-core/packages/twenty-ui](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/twenty-ui)
 - [services/twenty-core/packages/twenty-sdk/package.json](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/twenty-sdk/package.json)
 - [services/twenty-core/packages/twenty-front-component-renderer/scripts/front-component-stories/build-source-examples.ts](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/twenty-front-component-renderer/scripts/front-component-stories/build-source-examples.ts)
-- [apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx)
+- `apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx` (staging-review-minimal spike, removed December 2026; see git history)
 
 Search queries:
 
@@ -80,10 +80,10 @@ Current confidence:
 Look here first:
 
 - [services/twenty-core/packages/twenty-sdk/src/sdk/front-component/index.ts](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/twenty-sdk/src/sdk/front-component/index.ts)
-- [apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx)
-- [apps/fundraising/staging-review-minimal/src/front-components/process-gift-batch-command.tsx](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/front-components/process-gift-batch-command.tsx)
-- [apps/fundraising/staging-review-minimal/src/front-components/staging-review-record.tsx](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/front-components/staging-review-record.tsx)
-- [apps/fundraising/staging-review-minimal/src/front-components/gift-batch-record.tsx](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/front-components/gift-batch-record.tsx)
+- `apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx` (staging-review-minimal spike, removed December 2026; see git history)
+- `apps/fundraising/staging-review-minimal/src/front-components/process-gift-batch-command.tsx` (staging-review-minimal spike, removed December 2026; see git history)
+- `apps/fundraising/staging-review-minimal/src/front-components/staging-review-record.tsx` (staging-review-minimal spike, removed December 2026; see git history)
+- `apps/fundraising/staging-review-minimal/src/front-components/gift-batch-record.tsx` (staging-review-minimal spike, removed December 2026; see git history)
 
 Search queries:
 
@@ -187,8 +187,8 @@ Current confidence:
 
 Look here first:
 
-- [apps/fundraising/staging-review-minimal/src/front-components/process-gift-batch-command.tsx](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/front-components/process-gift-batch-command.tsx)
-- [apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx)
+- `apps/fundraising/staging-review-minimal/src/front-components/process-gift-batch-command.tsx` (staging-review-minimal spike, removed December 2026; see git history)
+- `apps/fundraising/staging-review-minimal/src/front-components/new-gift.tsx` (staging-review-minimal spike, removed December 2026; see git history)
 - [services/twenty-core/packages/twenty-sdk/src/sdk/front-component/command](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/twenty-sdk/src/sdk/front-component/command)
 - [services/twenty-core/packages/twenty-apps/examples/hello-world](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/twenty-apps/examples/hello-world)
 
@@ -221,7 +221,7 @@ Current confidence:
 
 Look here first:
 
-- [apps/fundraising/staging-review-minimal/src/application-config.ts](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/application-config.ts)
+- `apps/fundraising/staging-review-minimal/src/application-config.ts` (staging-review-minimal spike, removed December 2026; see git history)
 - [services/twenty-core/packages/create-twenty-app](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/create-twenty-app)
 - [docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md)
 
@@ -372,6 +372,15 @@ Code references:
 - [Write rollback and batch tests](../../services/twenty-core/packages/twenty-server/test/integration/metadata/suites/validation-rule/validation-rule-enforcement.integration-spec.ts)
 - [Rules on app-owned objects across sync/uninstall](../../services/twenty-core/packages/twenty-server/test/integration/metadata/suites/validation-rule/validation-rule-application-sync.integration-spec.ts)
 
+## 6d. Standard Records, Dates And Email Permission
+
+Checked against `services/twenty-core` on 2026-12-10 (server 2.65.x). Relevant to supporter management and reporting.
+
+- **Person's native fields:** name, emails, phones, LinkedIn, job title, avatar, company, plus relations to tasks, notes, timeline, messages, calendar events and campaign list memberships. There is no native address, preferred language, consent or contact-preference field; the app adds a mailing address and an email opt-out.
+- **Relative date filters:** this, past or next period, in units from second to year, used by views and dashboards. Periods are calendar-based; there is no financial-year setting. Calendar-year segments (first-time, lapsed, LYBUNT, SYBUNT) can be native views over stored first and last gift dates; financial-year or per-donor period amounts need stored fields.
+- **Email suppression:** Twenty's Campaigns keep a `messageSuppression` record per email address with a reason, a source and an unsubscribe topic, and campaigns send against a topic. Message lists and list members link people to campaigns.
+- **Not yet verified:** which Twenty plans include Campaigns and its unsubscribe records, and whether an app can create unsubscribe topics or read and write suppressions. Don't make supporter features depend on them until verified.
+
 ## 7. Logic Function Triggers
 
 Use for:
@@ -387,7 +396,7 @@ Current confidence:
 
 Look here first:
 
-- [apps/fundraising/staging-review-minimal/src/logic-functions](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal/src/logic-functions)
+- `apps/fundraising/staging-review-minimal/src/logic-functions` (staging-review-minimal spike, removed December 2026; see git history)
 - [services/twenty-core/packages/twenty-shared/src/application/manifestType.ts](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/twenty-shared/src/application/manifestType.ts)
 - [services/twenty-core/packages/twenty-sdk](/home/jamesbryant/workspace/dev-stack/services/twenty-core/packages/twenty-sdk)
 
@@ -439,8 +448,7 @@ Use for:
 
 Look here first:
 
-- [apps/fundraising/staging-review-minimal](/home/jamesbryant/workspace/dev-stack/apps/fundraising/staging-review-minimal)
-- [docs/spikes/twenty-app-batch-processing-design.md](/home/jamesbryant/workspace/dev-stack/docs/spikes/twenty-app-batch-processing-design.md)
+- [apps/fundraising/nonprofit-fundraising](../../apps/fundraising/nonprofit-fundraising) and [apps/fundraising/gift-aid](../../apps/fundraising/gift-aid)
 - [docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md)
 - [docs/TWENTY_EXTENSIBILITY_WATCH.md](/home/jamesbryant/workspace/dev-stack/docs/TWENTY_EXTENSIBILITY_WATCH.md)
 

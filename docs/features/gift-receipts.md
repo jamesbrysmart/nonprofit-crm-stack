@@ -1,6 +1,8 @@
 # Gift Receipts & Acknowledgements — Best Practices (UK-first, Lean CRM)
 
-**Purpose:** Design input for product, data model, and workflows drawn from receipting research. Target audience is engineers, product, and AI tooling shaping a **lean, modular nonprofit CRM** for **UK small–mid orgs**. Read alongside `docs/features/recurring-donations.md` (installment behaviour) and consent notes in `docs/PROJECT_CONTEXT.md`.
+> **Status: design input, not an agreed decision.** Written before the current app and partly assumes the retired fundraising service. Current direction and decisions are in [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
+
+**Purpose:** Design input for product, data model, and workflows drawn from receipting research. Target audience is engineers, product, and AI tooling shaping a **lean, modular nonprofit CRM** for **UK small–mid orgs**. Read alongside `docs/features/recurring-donations.md` (installment behaviour) and consent notes in [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
 
 ---
 

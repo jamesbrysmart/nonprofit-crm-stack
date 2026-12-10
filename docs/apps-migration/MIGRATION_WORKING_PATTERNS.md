@@ -194,10 +194,7 @@ Examples we should keep reviewing consistently:
 - recurring health or operational status
 - reconciliation or matching signals
 
-Supporting context already exists in:
-
-- [PRODUCT_REVIEW.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/PRODUCT_REVIEW.md)
-- [PILOT_APP_IMPLEMENTATION_PLAN.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/PILOT_APP_IMPLEMENTATION_PLAN.md)
+Product direction and agreed decisions: [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
 
 Current working clarification:
 

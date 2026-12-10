@@ -26,7 +26,7 @@ Never run it against port 2020 or a client workspace.
    amount with a minimum, Gift Aid enabled, phone collected.
 5. Open the form two ways:
    - directly: `https://give.127.0.0.1.nip.io/donation-forms/embed-frame?publicId=<publicId>`
-   - embedded: a copy of `docs/spikes/fixtures/embedded-donation-form-host-page.html`
+   - embedded: a copy of `docs/apps-migration/fixtures/embedded-donation-form-host-page.html`
      with its iframe replaced by the embed code from the form's Publish panel
      (the code includes the resize script)
 6. Keep the browser developer tools console open and note any errors.

@@ -15,24 +15,16 @@ for the CLI baseline, connections, plan/apply/dev and server management.
 
 ## Local Conventions
 
-This app is being built as phased production-quality code for the pilot, not as a throwaway MVP.
+This is the core Fundraising for Twenty app. Product decisions, priorities and areas under discussion are in [PRODUCT_DIRECTION.md](../../../docs/product/PRODUCT_DIRECTION.md); user-facing behaviour is in the [working guide](../../../docs/product/FUNDRAISING_WORKING_GUIDE.md).
 
-Current structural conventions:
+Structural conventions:
 
 - app-level identifiers live in `src/constants/`,
 - roles live in `src/roles/`,
-- shared integration-test helpers live in `src/__tests__/`,
-- future product slices should add domain code under dedicated feature folders rather than pushing logic into front components directly.
+- shared test helpers and fixtures live in `src/__tests__/`,
+- domain rules live in feature folders (for example `src/gift-coding/`, `src/rollups/`), not in front components; a rule that several intake routes need is shared, not repeated.
 
-Planned first slices:
-
-1. narrow app foundation
-2. manual gift entry
-3. staging/review
-4. bounded batch processing
-5. Optional declaration capture for the Gift Aid extension
-
-Current capability note:
+Gift Aid:
 
 - Fundraising works independently. `GIFT_AID_ENABLED` defaults to false and controls declaration capture in New Gift, staging and donation forms.
 - For Gift Aid, install the [extension](../gift-aid/SETUP.md) after Fundraising and enable capture in Fundraising. Each donation form also needs its own Gift Aid option enabled. Turning off workspace capture preserves the saved form preference. The extension handles eligibility, declarations, claims and submission history.
@@ -195,7 +187,7 @@ do not always add CRM demo records.
 Before adding a custom UI, command flow, trigger pattern, or config model, check the repo reference notes in:
 
 - `docs/apps-migration/TWENTY_NATIVE_REFERENCE.md`
-- `docs/apps-migration/PILOT_APP_IMPLEMENTATION_PLAN.md`
+- `docs/apps-migration/MIGRATION_WORKING_PATTERNS.md`
 
 ## Learn More
 

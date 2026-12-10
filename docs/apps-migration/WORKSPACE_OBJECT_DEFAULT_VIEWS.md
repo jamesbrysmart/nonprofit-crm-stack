@@ -1,5 +1,7 @@
 # Workspace Object Default Views
 
+> **Status: design input, not an agreed decision.** Current direction and decisions are in [PRODUCT_DIRECTION.md](../product/PRODUCT_DIRECTION.md).
+
 ## Purpose
 
 This note is a working design log for default workspace-level list views when a

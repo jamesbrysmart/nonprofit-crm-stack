@@ -12,16 +12,21 @@ Current default posture:
 
 Before acting, read:
 
-- [docs/INDEX.md](/home/jamesbryant/workspace/dev-stack/docs/INDEX.md)
-- [docs/apps-migration/INDEX.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/INDEX.md)
-- [docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md)
+- [docs/INDEX.md](docs/INDEX.md)
+- [docs/product/PRODUCT_DIRECTION.md](docs/product/PRODUCT_DIRECTION.md)
+- [docs/apps-migration/INDEX.md](docs/apps-migration/INDEX.md)
+- [docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md](docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md)
 
 Those docs are the current source map for how this repo is used.
 
 ## Repository Shape
 
 - `apps/fundraising/nonprofit-fundraising`
-  Current fundraising app implementation and tests.
+  The core Fundraising for Twenty app and its tests.
+- `apps/fundraising/gift-aid`
+  Optional UK Gift Aid extension.
+- `apps/custom/` and `apps/demos/`
+  Organisation-specific apps and demos (see [apps/README.md](apps/README.md)).
 - `services/twenty-core`
   Forked Twenty core repo.
 - `services/fundraising-service`
@@ -34,17 +39,11 @@ Do not assume the old gateway-based local workflow is current.
 For current local work:
 
 - use the Twenty app workflow and app-local tests for `apps/fundraising/nonprofit-fundraising`
-- use [docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md](/home/jamesbryant/workspace/dev-stack/docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md) as the repo-local guidance
+- use [docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md](docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md) as the repo-local guidance
 - use Twenty's official app docs as canonical for scaffolding, sync, and app-dev server commands
 
 The old local Docker flow involving `fundraising-service`, nginx gateway routing, and host URLs such as `http://localhost:3000` or `http://localhost:4000` is legacy context only. Do not treat it as the default setup unless a task is explicitly about that legacy runtime.
 
 ## Legacy Note
 
-Several older docs in this repo still describe:
-
-- `fundraising-service` as the main fundraising runtime
-- gateway-driven local access via `localhost:4000`
-- direct Twenty server access via `localhost:3000`
-
-That material is being retired because it is now actively misleading for normal sessions. If you encounter guidance that assumes that workflow, prefer the app-first docs above and treat the older note as historical unless it is clearly marked current.
+The documents that described `fundraising-service` as the main runtime, with gateway access via `localhost:4000` or direct Twenty access via `localhost:3000`, were removed in December 2026 and remain in git history. Treat any remaining guidance of that kind as legacy.

@@ -1,17 +1,15 @@
 # UI / UX Principles
 
-Updated: 2026-05-04
+Updated: 2026-12-10
 Status: Current guidance
 Purpose: Define stable UX and interaction principles for custom UI in this project.
 
 This doc is authoritative for UX principles only.
 
-Related docs:
+Building front components:
 
-- `docs/ui/ARCHITECTURE.md`: shared UI model, reuse criteria, and open architectural questions.
-- `docs/ui/OPERATIONAL_COMPONENT_PATTERNS.md`: recurring operational component shapes for custom UI while Twenty SDK UI evolves.
-- `docs/ui/STORYBOOK.md`: Storybook process and review guidance.
-- `docs/ui/TWENTY_APPS.md`: migration-aware guidance for Twenty apps/front components.
+- Use `twenty-ui` components by default, as Twenty's app scaffold guidance recommends (see each app's `CLAUDE.md`). Use the app's shared primitives in `src/front-components/front-component-ui.tsx` only where `twenty-ui` has no equivalent; front components are part-way through moving to `twenty-ui`.
+- Prefer native Twenty views, field widgets and record pages for reading, lists and reporting; build custom components for multi-step processing that native surfaces can't support.
 
 ## 1. Product Fit
 

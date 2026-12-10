@@ -1,37 +1,23 @@
 # Agent Guide (dev-stack)
 
-This file defines how Codex should work in the `dev-stack/` superproject. Treat this as the canonical “how we work” doc for Codex in this repo tree.
-
-`GEMINI.md` can exist as a legacy prompt guide, but any stable guidance that affects how Codex operates should live here.
+How AI agents and contributors work in the `dev-stack/` superproject. This is the canonical working guide for every agent tool used here (Claude Code, Codex and others); tool-specific files such as `CLAUDE.md` import or defer to it.
 
 ## Sources Of Truth (read before acting)
-Use the docs below as the canonical source of truth; avoid “plausible” commands or assumptions from memory. If guidance appears to conflict, ask and/or verify against code/config, then propose a docs fix.
+Verify against code and config rather than relying on plausible commands or memory. If docs conflict, check the code, ask, and propose a docs fix.
 
-- Docs map / discovery entrypoint: `docs/INDEX.md`
-- Onboarding / baseline setup: `README.md`
-- Current app-local setup and conventions: `apps/fundraising/nonprofit-fundraising/README.md`
-- Operations + runtime status notes for legacy/hybrid runtime work only: `docs/runbooks/OPERATIONS_RUNBOOK.md`
-- Testing strategy and validation guidance: [docs/TESTING.md](docs/TESTING.md)
-- Architecture decisions and trade-offs: verify against current code plus the current canonical docs in `docs/` and `docs/apps-migration/`; do not assume an older ADR file is still canonical
-- UI/UX guidelines: `docs/UX_UI.md`
-- Broader product context/specs: `docs/PROJECT_CONTEXT.md` and relevant `docs/features/*`
+- Docs map: `docs/INDEX.md`
+- Product decisions, current priorities and areas under discussion: `docs/product/PRODUCT_DIRECTION.md` (agreed decisions are separated from proposals; don't treat a proposal as scope)
+- User-facing product behaviour: `docs/product/FUNDRAISING_WORKING_GUIDE.md`
+- Technical guidance, designs and the hardening backlog: `docs/apps-migration/INDEX.md`
+- App setup and conventions: `apps/fundraising/nonprofit-fundraising/README.md` and `AGENTS.md`; the Gift Aid extension in `apps/fundraising/gift-aid/`
+- Testing strategy: `docs/TESTING.md`
+- UI principles: `docs/UX_UI.md`
 
-When working on fundraising-to-Twenty migration questions, also check:
-
-- `docs/apps-migration/INDEX.md`
-- `docs/apps-migration/OVERVIEW.md`
-- `docs/apps-migration/MIGRATION_WORKING_PATTERNS.md`
-- `docs/apps-migration/UI_COMPONENTS_CATALOG.md`
-- `docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md`
-- `docs/apps-migration/TWENTY_NATIVE_REFERENCE.md`
-
-Treat those migration notes as the main current guidance for fundraising app work unless code has clearly moved beyond them.
-
-When the question is specifically about Twenty behavior, SDK surface, current app patterns, or likely supported implementation shape:
+When the question is about Twenty behaviour, SDK surface or supported implementation shape:
 
 - inspect `services/twenty-core` first
-- inspect the repo-local Twenty notes in `docs/apps-migration/*` second
-- use web docs only when local code/docs are insufficient, when confirming current released workflow details, or when the user explicitly asks for web verification
+- then the repo notes in `docs/apps-migration/` (`TWENTY_APP_DEV_WORKFLOW.md`, `TWENTY_NATIVE_REFERENCE.md`)
+- use web docs only when local code and docs are insufficient, to confirm released behaviour, or when asked
 
 ## Defaults
 - Prefer small, reversible changes. If a proposal affects architecture, wiring, or workflows, write a short plan first.
@@ -45,15 +31,14 @@ When the question is specifically about Twenty behavior, SDK surface, current ap
 - Keep changes scoped to the repo/submodule you’re working in; don’t “tidy up” unrelated areas unless asked.
 
 ## Operating model
-- Codex remains the primary agent for higher-level reasoning, architecture, product/workflow framing, cross-app reasoning, and larger implementation sessions.
-- Mistral Vibe may be used inside specific app repos for narrower execution work once the frame is already clear.
-- App-local guidance for Mistral should live in each app repo’s `AGENTS.md`.
-- Treat this as an evolving working pattern. Refine it based on real usage rather than trying to overdefine it in advance.
+- Several agent sessions may work in this repository, often in the same checkout, coordinated by the user. Product direction is set in review sessions; implementation happens in development sessions.
+- Record decisions in the repo (`docs/product/PRODUCT_DIRECTION.md` and the linked docs), not only in a tool's private memory, so every session and tool can rely on them.
+- App-local guidance lives in each app's `AGENTS.md`.
 
 ## Git + submodules (important)
 This repo is a superproject with submodules under `services/`.
 
-- **Solo project note:** assume you are the only contributor. Avoid repeated coordination warnings about others changing branches or pointers; focus on the rules below.
+- **Shared checkout:** other sessions may use the same checkout. Before every commit, confirm the current branch is the one you expect (`git rev-parse --abbrev-ref HEAD`) and that `git diff --cached --name-only` lists only your files; stage files explicitly rather than with `git add -A`. Don't switch branches, stash or discard changes that another session may own; ask first. Prefer taking turns in one checkout over worktrees.
 - Branch naming: feel free to create your own branch names without needing to ask.
 
 - Always run `git status` (superproject) before and after edits; call out any submodule pointer changes explicitly.
@@ -78,8 +63,7 @@ This repo is a superproject with submodules under `services/`.
 
 ## Commands, tooling, and tests (defaults)
 - Prefer `docker compose` (v2). Explain flags briefly when suggesting commands.
-- Do not assume the old local Docker gateway workflow is current. Prefer the app-first guidance in `README.md` and `docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md`.
-- Do not treat `docs/runbooks/OPERATIONS_RUNBOOK.md` as a default “how to run the repo” guide; it is mainly legacy runtime context now.
+- Do not assume the old local Docker gateway workflow is current. Use the app-first guidance in `README.md` and `docs/apps-migration/TWENTY_APP_DEV_WORKFLOW.md`.
 - In `services/twenty-core`, use Yarn/Nx commands; avoid `npx` patterns that Yarn 4 blocks.
 - For Twenty code/API/doc questions, search `services/twenty-core` and the local app docs before using external search.
 - Ask before running long/broad suites or slow Docker pulls/builds, especially if they change local state.
@@ -89,7 +73,7 @@ This repo is a superproject with submodules under `services/`.
 - Run the smallest relevant checks for the packages you touched (lint/typecheck/tests).
 - If a change alters behavior/config/ops, propose the smallest doc updates needed (see next section).
 
-## Session wrap-up prompts (Codex)
+## Session wrap-up prompts
 - Before ending a coding session, proactively propose the smallest relevant check command(s) based on files changed.
 - For docs or workflow questions about the fundraising app, check `apps/fundraising/nonprofit-fundraising/README.md` before falling back to older cross-repo notes.
 - Treat `services/fundraising-service` checks as legacy-only unless the task explicitly touches that code.
@@ -99,10 +83,10 @@ This repo is a superproject with submodules under `services/`.
 
 ## Documentation hygiene (session wrap-up)
 When a work session changes behavior, workflow, or assumptions, propose a tiny “docs delta” at the end:
-- keep canonical docs aligned with the current app-first workflow and retire or quarantine legacy service-first guidance when it becomes misleading.
-- `docs/runbooks/OPERATIONS_RUNBOOK.md` for legacy runtime status notes only when that runtime is still intentionally relevant.
+- record agreed product decisions in `docs/product/PRODUCT_DIRECTION.md`'s decision table, and keep proposals in its "under discussion" section.
 - `README.md` only for onboarding-level changes.
-- If guidance is duplicated across docs, prefer consolidating by making one doc canonical and replacing duplicates with links (do not delete docs without asking).
+- If guidance is duplicated across docs, make one doc canonical and replace duplicates with links.
+- Delete obsolete plans, worklogs and superseded guidance rather than adding historical banners; git history keeps them. Keep research, design rationale and platform findings that are still useful. Check references before deleting.
 
 ## Docs consistency (avoid contradictions)
 - When editing any documentation file, do a quick “internal consistency scan” before finishing:
