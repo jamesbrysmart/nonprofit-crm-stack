@@ -528,6 +528,7 @@ The findings above are grouped by the shared rule behind them. Several defects c
 - **Appeal source rollups on an installed app:** one live check on 2021 (2026-12-02) covered a new source: a gift was created on it, changed to gift in kind and back, then moved off it. 2021 has no other sources. The installed integration run should create sources, link gifts to them and check totals, contributor counts and last gift date, including moves, deletes and refunds.
 - **Gift intake routes reaching the rollups:** New gift, batch processing, Stripe (one-off and recurring) and import now update rollups only through the gift triggers. The API route was verified on 2021; the integration run should confirm each of the other routes.
 - **Relationship and household CSV import:** import both through Twenty's import screen, including linking people and organisations and re-importing the same file. The equivalent API request was checked for relationships on 2021 (2026-12-17): a repeated row updated the record instead of duplicating it.
+- **Rollup engine or native formulas (before Marketplace release):** recheck what Twenty formulas can do against the [formula review](ROLLUP_CONSOLIDATION_DESIGN.md#11-formula-review-2026-12-17), and retire custom rollups where they would now be a good replacement.
 
 #### For the installation and UI review (v1 priorities 3 and 4)
 
@@ -537,5 +538,4 @@ The findings above are grouped by the shared rule behind them. Several defects c
 
 - A recurring gift committing before its schedule advances: needs a lost create response and a failed schedule write together. Document it; nightly reconciliation is a sensible later home for repair.
 - Reassigning a paid Opportunity separates the award from its receipts: rare, and preserving donor history is arguably correct. Document the behaviour.
-- **Permanently deleting a gift in one step:** totals don't update until the nightly run, because the rollup triggers cover created, updated, deleted and restored but not destroyed. Deleting normally first does update them. Confirmed on 2021, 2026-12-17, where an earlier deletion had left one donor and probably one organisation out of date. Existing behaviour; it also affects household totals.
 - The two Gift Aid findings (draft claim refresh after a refund; live data in submission snapshots): extension work, outside the core v1 critical path.

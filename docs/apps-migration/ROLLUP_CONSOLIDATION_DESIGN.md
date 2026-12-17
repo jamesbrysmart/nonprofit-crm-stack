@@ -216,3 +216,17 @@ Step 7 removed the four old modules and their wrapper tests. The characterisatio
 - **Refunds:** a refund is applied to its original gift; rollups have no periods. A full refund doesn't reopen a recurring instalment (separate decision).
 - **Opportunity payments in other currencies** remain a separate decision; Company's awarded amount is unaffected by refunds.
 - **Cross-app:** extension apps (for example Gift Aid) see core rollup fields but cannot add their own rollups to this engine.
+
+## 11. Formula review (2026-12-17)
+
+Checked on Twenty 2.72.0 with a plan of trial formulas and the same logic run over 2021's gifts. Decision: keep the engine for now and review before Marketplace release.
+
+- **Formulas could replace:** Person lifetime, largest, count, first and last gift date; Company lifetime, last gift date and awarded count; Appeal and Appeal source totals. These need helper formulas on Gift for the refund and gift-in-kind rules.
+- **They can't replace:**
+  - last gift amount: `last()` uses creation time, not gift date, and would differ for 23 people on 2021, where the rollup is correct;
+  - Company's next deadline and funding period end: stored formulas can't read `now`;
+  - awarded amount: formulas can't read `REPORTING_CURRENCY`, which also means a converted total could mix currencies if that setting changed.
+- **Why not now:** the engine would still be needed for the second group, so the same rules would exist twice.
+- **Look again if** formulas gain ordering by a chosen field or access to app settings, or volume becomes a problem.
+
+Two fixes came from the review: rollup fields are now read-only on screen, which also removes them from Twenty's creation forms, and `destroyed` triggers on Gift and Opportunity update totals after a permanent deletion.
