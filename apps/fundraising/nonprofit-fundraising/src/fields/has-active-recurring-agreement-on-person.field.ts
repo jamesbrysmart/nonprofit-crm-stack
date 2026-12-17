@@ -11,9 +11,9 @@ export default defineField({
     STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
   type: FieldType.BOOLEAN,
   name: 'hasActiveRecurringAgreement',
-  label: 'Active recurring agreement',
+  label: 'Regular donor',
   description:
-    'Whether this person has at least one recurring agreement with the status Active.',
+    'Yes when this person has at least one recurring agreement with the status Active.',
   icon: 'IconRepeat',
   formula: {
     expression:
