@@ -534,6 +534,8 @@ The findings above are grouped by the shared rule behind them. Several defects c
 
 - **Our record-page tabs come before Twenty's Home tab.** Twenty pins the first tab as the narrow left column. Person's Fundraising and Company's Funding tabs are set to position 5 and Opportunity's Funding and Payments to 5 and 6, while Home is 10, so on a new installation ours would be pinned instead of Home. 2021 doesn't show this on people and organisations because its Fundraising and Funding tabs were moved by hand. Relationships uses 12. Found 2026-12-17; not yet checked on a fresh installation.
 
+- **Fundraising context (Person) and Funding context (Company) components overlap native fields.** They repeat totals shown directly below them. Person's "Recurring donor" badge covers the same ground as the native "Regular donor" field, but reads only the first five agreements. What they add is the at-a-glance layout, the Fundraiser and Recurring history badges, and the notice about gifts missing from totals. Consider this alongside supporter management, acknowledgements and stewardship; no change agreed.
+
 #### Deferred
 
 - A recurring gift committing before its schedule advances: needs a lost create response and a failed schedule write together. Document it; nightly reconciliation is a sensible later home for repair.
