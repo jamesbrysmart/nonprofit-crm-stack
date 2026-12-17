@@ -5,13 +5,17 @@ import {
 import {
   FIRST_GIFT_DATE_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   GIFT_COUNT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+  HAS_ACTIVE_RECURRING_AGREEMENT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+  IS_DECEASED_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   LARGEST_GIFT_AMOUNT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   LAST_GIFT_AMOUNT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   LAST_GIFT_DATE_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   LIFETIME_GIFT_AMOUNT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   MAILING_ADDRESS_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+  MONTHS_SINCE_LAST_GIFT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   PERSON_DETAILS_VIEW_UNIVERSAL_IDENTIFIER,
   SUPPORTER_EMAIL_OPT_OUT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+  SUPPORTER_ROLES_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
 const CONTACT_DETAILS_FIELD_GROUP_UNIVERSAL_IDENTIFIER =
@@ -194,6 +198,46 @@ export default defineView({
       position: 0,
       isVisible: true,
       size: 180,
+    },
+    {
+      universalIdentifier: '5ddd6675-5fb9-4460-bd06-fb0134c26adf',
+      fieldMetadataUniversalIdentifier:
+        SUPPORTER_ROLES_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        CONTACT_DETAILS_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 7,
+      isVisible: true,
+      size: 220,
+    },
+    {
+      universalIdentifier: 'd8fad761-356c-49f7-bd57-b33aea958a26',
+      fieldMetadataUniversalIdentifier:
+        MONTHS_SINCE_LAST_GIFT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        GIVING_SUMMARY_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 6,
+      isVisible: true,
+      size: 160,
+    },
+    {
+      universalIdentifier: '94e17b97-0c51-490d-82d0-a1d33e5fe240',
+      fieldMetadataUniversalIdentifier:
+        HAS_ACTIVE_RECURRING_AGREEMENT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        GIVING_SUMMARY_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 7,
+      isVisible: true,
+      size: 180,
+    },
+    {
+      universalIdentifier: '99dfe651-0392-4a1e-9a24-a8f673f18fb3',
+      fieldMetadataUniversalIdentifier:
+        IS_DECEASED_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        PREFERENCES_AND_ADMIN_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 1,
+      isVisible: true,
+      size: 140,
     },
   ],
 });

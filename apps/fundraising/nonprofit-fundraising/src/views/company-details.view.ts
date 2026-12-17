@@ -10,6 +10,7 @@ import {
   LIFETIME_GIFT_AMOUNT_ON_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
   NEXT_APPLICATION_DEADLINE_ON_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
   NEXT_FUNDING_PERIOD_END_ON_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
+  ORGANISATION_TYPE_ON_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
 const ORGANISATION_DETAILS_FIELD_GROUP_UNIVERSAL_IDENTIFIER =
@@ -164,6 +165,16 @@ export default defineView({
       position: 5,
       isVisible: true,
       size: 180,
+    },
+    {
+      universalIdentifier: '7f2ac84d-2129-47cc-9c8d-c330ccdec0b4',
+      fieldMetadataUniversalIdentifier:
+        ORGANISATION_TYPE_ON_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        ORGANISATION_DETAILS_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 6,
+      isVisible: true,
+      size: 200,
     },
   ],
 });
