@@ -209,6 +209,7 @@ export default defineObject({
       label: 'Raised amount',
       description: 'Materialized total value of committed gifts coded to this appeal.',
       icon: 'IconCurrencyPound',
+      isUIEditable: false,
       isNullable: true,
       defaultValue: null,
     },
@@ -219,6 +220,7 @@ export default defineObject({
       label: 'Gift count',
       description: 'Materialized number of committed gifts coded to this appeal.',
       icon: 'IconHash',
+      isUIEditable: false,
       defaultValue: 0,
     },
     {
@@ -228,6 +230,7 @@ export default defineObject({
       label: 'Donor count',
       description: 'Materialized count of distinct contributors linked to gifts on this appeal.',
       icon: 'IconUsers',
+      isUIEditable: false,
       defaultValue: 0,
     },
     {
@@ -237,6 +240,7 @@ export default defineObject({
       label: 'Last gift date',
       description: 'Most recent committed gift date coded to this appeal.',
       icon: 'IconCalendarStats',
+      isUIEditable: false,
       isNullable: true,
       defaultValue: null,
     },

@@ -18,4 +18,5 @@ export default defineField({
   description:
     'Materialized lifetime total for committed gifts linked to this donor.',
   icon: 'IconCurrencyPound',
+  isUIEditable: false,
 });

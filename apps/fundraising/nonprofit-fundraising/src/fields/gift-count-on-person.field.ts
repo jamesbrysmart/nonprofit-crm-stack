@@ -17,5 +17,6 @@ export default defineField({
   description:
     'Materialized count of committed gifts linked to this donor.',
   icon: 'IconHash',
+  isUIEditable: false,
   defaultValue: 0,
 });

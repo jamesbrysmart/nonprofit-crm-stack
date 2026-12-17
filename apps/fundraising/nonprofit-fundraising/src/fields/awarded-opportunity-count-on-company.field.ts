@@ -18,6 +18,7 @@ export default defineField({
   description:
     'Number of linked opportunities where awarded amount is populated.',
   icon: 'IconHash',
+  isUIEditable: false,
   isNullable: true,
   defaultValue: null,
 });

@@ -17,6 +17,7 @@ export default defineField({
   description:
     'Materialized largest committed gift amount for this donor.',
   icon: 'IconCurrencyPound',
+  isUIEditable: false,
   isNullable: true,
   defaultValue: null,
 });

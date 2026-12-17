@@ -18,6 +18,7 @@ export default defineField({
   description:
     'Total awarded amount across linked opportunities where awarded amount is populated.',
   icon: 'IconCurrencyPound',
+  isUIEditable: false,
   isNullable: true,
   defaultValue: null,
 });

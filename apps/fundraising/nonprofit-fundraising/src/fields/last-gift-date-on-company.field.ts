@@ -16,6 +16,7 @@ export default defineField({
   label: 'Last gift date',
   description: 'Most recent cash gift date from this company.',
   icon: 'IconCalendar',
+  isUIEditable: false,
   isNullable: true,
   defaultValue: null,
 });

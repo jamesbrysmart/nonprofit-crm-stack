@@ -18,6 +18,7 @@ export default defineField({
   description:
     'Nearest future funding period end date across linked opportunities.',
   icon: 'IconCalendarOff',
+  isUIEditable: false,
   isNullable: true,
   defaultValue: null,
 });

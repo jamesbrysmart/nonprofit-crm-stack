@@ -18,6 +18,7 @@ export default defineField({
   description:
     'Nearest future application deadline across linked opportunities.',
   icon: 'IconCalendarEvent',
+  isUIEditable: false,
   isNullable: true,
   defaultValue: null,
 });

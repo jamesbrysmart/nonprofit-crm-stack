@@ -17,6 +17,7 @@ export default defineField({
   description:
     'Materialized earliest committed gift date for this donor.',
   icon: 'IconCalendar',
+  isUIEditable: false,
   isNullable: true,
   defaultValue: null,
 });

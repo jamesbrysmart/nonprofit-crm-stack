@@ -18,6 +18,7 @@ export default defineField({
   description:
     'Total cash gift amount received from this company across linked processed gifts.',
   icon: 'IconCurrencyPound',
+  isUIEditable: false,
   isNullable: true,
   defaultValue: null,
 });
