@@ -527,6 +527,7 @@ The findings above are grouped by the shared rule behind them. Several defects c
 - App compatibility with the current Twenty Cloud server, without changing the app SDK pins unless a concrete need appears.
 - **Appeal source rollups on an installed app:** one live check on 2021 (2026-12-02) covered a new source: a gift was created on it, changed to gift in kind and back, then moved off it. 2021 has no other sources. The installed integration run should create sources, link gifts to them and check totals, contributor counts and last gift date, including moves, deletes and refunds.
 - **Gift intake routes reaching the rollups:** New gift, batch processing, Stripe (one-off and recurring) and import now update rollups only through the gift triggers. The API route was verified on 2021; the integration run should confirm each of the other routes.
+- **Relationship and household CSV import:** import both through Twenty's import screen, including linking people and organisations and re-importing the same file. The equivalent API request was checked for relationships on 2021 (2026-12-17): a repeated row updated the record instead of duplicating it.
 
 #### For the installation and UI review (v1 priorities 3 and 4)
 
