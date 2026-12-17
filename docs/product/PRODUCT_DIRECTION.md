@@ -49,7 +49,7 @@ Platform limits that shape this (an extension can't add tabs to core's record pa
 | 2026-12-17 | **Refine relationships and households from practical use.** Before adding custom code, consider whether the behaviour would constrain organisations that want to work differently. | |
 | 2026-12-17 | **Supporter profiles use facts, not labels.** Person gains supporter roles, deceased, and two formulas: regular donor (has an agreement with the status Active) and months since last gift. Organisation gains a type. No automatic lapsed or major donor label: organisations set their own thresholds in filters. Reviewed on an installed app and accepted 2026-12-17. | |
 | 2026-12-17 | **Derived fields: native first.** Use a view or filter if enough, then a Twenty formula if it expresses the rule exactly, then the rollup engine or a function. Calculated fields are read-only on screen. Keeping the rollup engine is provisional, reviewed before Marketplace release; custom functionality is retired where native Twenty supersedes it. | [Formula review](../apps-migration/ROLLUP_CONSOLIDATION_DESIGN.md#11-formula-review-2026-12-17) |
-| 2026-12-17 | **Marketing preferences are recorded, not enforced.** Person has Email, Phone, Post and SMS marketing: Allowed, Not allowed or blank (no preference recorded). Email marketing replaces the supporter email opt-out. A ticked opt-out on a donation form sets it to Not allowed when the gift is processed; an unticked one changes nothing. No shared confirmation date or source: Twenty's timeline is the history, within its limits. Policies and automation are left to workspace configuration. **Recording a preference does not update Twenty's campaign unsubscribe list.** | [Campaigns and preferences](#campaigns-and-marketing-preferences-roadmap) |
+| 2026-12-17 | **Marketing preferences are recorded, not enforced.** Person has Email, Phone, Post and SMS marketing: Allowed, Not allowed or blank (no preference recorded). Email marketing replaces the supporter email opt-out. A ticked opt-out on a donation form sets it to Not allowed when the gift is processed; an unticked one changes nothing. No shared confirmation date or source: Twenty's timeline is the history, within its limits. Policies and automation are left to workspace configuration. Reviewed on an installed app and accepted 2026-12-17. **Recording a preference does not update Twenty's campaign unsubscribe list.** | [Campaigns and preferences](#campaigns-and-marketing-preferences-roadmap) |
 
 ## Current priorities (agreed 2026-11-30)
 
@@ -75,7 +75,7 @@ Design inputs written before the current app, for these discussions: [households
 
 ## Campaigns and marketing preferences (roadmap)
 
-Direction: greater use of Twenty's native Campaigns, with our preferences complementing its unsubscribe list rather than competing with it. No integration is agreed. Findings from Twenty 2.72 source and documentation, 2026-12-17; no campaign was sent and no integration was tested.
+Direction: greater use of Twenty's native Campaigns, with our preferences complementing its unsubscribe list rather than competing with it. Review this alongside the wider communications functionality; no separate communications engine will be built. No integration is agreed. Findings from Twenty 2.72 source and documentation, 2026-12-17; no campaign was sent and no integration was tested.
 
 | | Fundraising preference | Twenty's unsubscribe list |
 | --- | --- | --- |
@@ -84,6 +84,7 @@ Direction: greater use of Twenty's native Campaigns, with our preferences comple
 | Effect | None by itself | Campaigns skip the address |
 
 - **Today:** someone marked Not allowed still receives a campaign if they are on its list. Workspaces can filter on Email marketing when choosing list members, but a list isn't rechecked against the preference when it sends.
+- **Form opt-outs arrive late.** A donation form opt-out reaches the person only when the gift is processed; until then it is only on the gift staging record. A campaign sent in between could still reach them. Decide in the Campaigns review whether an opt-out should be applied before processing.
 - **Natural division:** the preference says what the supporter told the organisation; Twenty's list is the final check on sending.
 - **Preference to Twenty is the simpler direction.** An app can add an opt-out, but needs the broad Workspace settings permission. A single Email marketing value maps to "all campaigns", not to a topic.
 - **Twenty to preference is harder.** Opt-outs aren't readable as ordinary records and don't raise record events, so an app would have to check the list periodically.
