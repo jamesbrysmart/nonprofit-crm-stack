@@ -270,34 +270,32 @@ These are early working observations, not fixed rules.
 
 ### Adding An Object And The Generated Client
 
-Checked on CLI and SDK 2.72.0, 2026-12-17, while adding Relationships and Households.
+**Usual approach.** Twenty recommends `twenty app add` for new entities, so start
+there, inside the app. Handwritten definitions are fine where the CLI has no
+generator (record-page tabs, indexes, reverse relation fields), for repetitive
+definitions once the pattern is known, and to follow the app's own conventions
+for file names and shared identifiers. Review `twenty app plan` before applying
+metadata changes. `--yes` approves object and field deletions without asking, so
+use it only when the plan has been checked.
 
-1. Run `twenty app add object|field|logic-function` inside the app, then edit the
-   generated files: rename them to the app's `*.object.ts`-style names and move
-   identifiers into `src/constants/` where other files need them. The CLI doesn't
-   generate record-page tabs, indexes or reverse relation fields; write those with
-   their `define*` function and a new UUID v4.
-2. Run `twenty app plan --remote <name>` and read it before every
-   `twenty app apply --remote <name>`, including small follow-ups. Leave out
-   `--yes`, which approves object and field deletions without asking.
-3. Code that reads a new object through `CoreApiClient` can't typecheck until that
-   object is on the server. `app apply` and `app dev` typecheck first and
-   regenerate the client only after syncing. So apply the object, fields and
-   layouts first, then add the functions or components that use them, and plan and
-   apply again. This is our working order; Twenty's docs describe the generation
-   step but not this case. Installing a published app isn't affected.
-4. The client is written to the app's `node_modules/twenty-client-sdk`, isn't
-   committed and follows symlinks. Never let a prototype share another app's
-   `node_modules`: applying it overwrites that app's client, and typecheck then
-   reports the app's own objects as missing. Repair it with
-   `twenty app generate-client --remote <name>`.
-5. If `apply` fails after syncing (a sign-in token expired mid-run, for example),
-   run `plan` again. If it reports no changes, only the client is missing: run
-   `twenty app generate-client`.
+Prefer the creation form Twenty generates, which also picks up fields a workspace
+adds later. Add a `RECORD_FORM` layout only when there is a reason to replace it.
 
-Prefer what Twenty generates for an object. Its creation form already includes
-every field staff can edit, and fields a workspace adds later; a `RECORD_FORM`
-layout of our own would replace it.
+**Troubleshooting the generated client** (seen on CLI and SDK 2.72.0, 2026-12-17).
+These are workarounds, not steps to follow by default:
+
+- *Code using a new object doesn't typecheck.* `app apply` and `app dev`
+  typecheck before syncing and regenerate the client afterwards, so typed
+  `CoreApiClient` code can't use an object the server doesn't have yet. Writing
+  the object first and its code after the first sync avoids this. If both are
+  already written, hold the dependent code back for one apply. This is our
+  workaround, not a documented Twenty procedure, and affects development only.
+- *The client is missing or out of date,* for example because `apply` stopped
+  after syncing. If `plan` reports no changes, run
+  `twenty app generate-client --remote <name>`.
+- *The app's own objects are suddenly missing from the client.* Check that no
+  other app shares its `node_modules`, for example through a symlink; applying
+  that app overwrites the client. Regenerate it as above.
 
 ## 9. Cross-app Lessons from Gift Aid
 
