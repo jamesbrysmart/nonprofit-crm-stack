@@ -76,7 +76,7 @@ export const createPerson = async ({
       emails: {
         primaryEmail: true,
       },
-      supporterEmailOptOut: true,
+      emailMarketing: true,
     },
   });
 
@@ -84,7 +84,7 @@ export const createPerson = async ({
     id: string;
     name?: { firstName?: string | null; lastName?: string | null } | null;
     emails?: { primaryEmail?: string | null } | null;
-    supporterEmailOptOut?: boolean | null;
+    emailMarketing?: string | null;
   };
 };
 
@@ -123,7 +123,7 @@ export const loadPeopleByName = async (firstName: string, lastName: string) => {
           emails: {
             primaryEmail: true,
           },
-          supporterEmailOptOut: true,
+          emailMarketing: true,
         },
       },
     },
@@ -135,7 +135,7 @@ export const loadPeopleByName = async (firstName: string, lastName: string) => {
     id: string;
     name?: { firstName?: string | null; lastName?: string | null } | null;
     emails?: { primaryEmail?: string | null } | null;
-    supporterEmailOptOut?: boolean | null;
+    emailMarketing?: string | null;
   }>;
 };
 

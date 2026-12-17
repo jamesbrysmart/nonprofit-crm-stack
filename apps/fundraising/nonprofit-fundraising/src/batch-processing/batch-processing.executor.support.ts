@@ -85,9 +85,9 @@ export type DonorEmailsUpdate = {
   };
 };
 
-export type DonorSupporterEmailOptOutUpdate = {
+export type DonorEmailMarketingUpdate = {
   donorId: string;
-  supporterEmailOptOut: true;
+  emailMarketing: 'NOT_ALLOWED';
 };
 
 type GiftCreatePayload = ReturnType<typeof buildGiftPayloadFromRow>;
@@ -425,24 +425,24 @@ export const deriveLinkedDonorEmailUpdate = (
   };
 };
 
-export const deriveLinkedDonorSupporterEmailOptOutUpdate = (
+export const deriveLinkedDonorEmailMarketingUpdate = (
   row: BatchProcessingRow,
-): DonorSupporterEmailOptOutUpdate | null => {
+): DonorEmailMarketingUpdate | null => {
   const donorId = normalizeString(row.donor?.id);
 
   if (donorId === '' || row.supporterEmailOptOut !== true) {
     return null;
   }
 
-  // This flag is intentionally sticky. A staged false/null value never clears
-  // an existing donor opt-out, so the only write we derive here is true -> true.
-  if (row.donor?.supporterEmailOptOut === true) {
+  // Only an explicit opt-out changes the preference. An unticked box says
+  // nothing, so it never overwrites what is already recorded.
+  if (row.donor?.emailMarketing === 'NOT_ALLOWED') {
     return null;
   }
 
   return {
     donorId,
-    supporterEmailOptOut: true,
+    emailMarketing: 'NOT_ALLOWED',
   };
 };
 
@@ -477,7 +477,7 @@ export const buildNewPersonCreateData = (row: BatchProcessingRow) => {
       : {}),
     ...(row.supporterEmailOptOut === true
       ? {
-          supporterEmailOptOut: true,
+          emailMarketing: 'NOT_ALLOWED' as const,
         }
       : {}),
   };
@@ -485,18 +485,18 @@ export const buildNewPersonCreateData = (row: BatchProcessingRow) => {
 
 const PERSON_UPDATE_CHUNK_SIZE = 60;
 
-// Email and supporter opt-out enrichment for already-linked donors, sent as one
+// Email address and email marketing enrichment for already-linked donors, sent as one
 // bulk write per chunk instead of a request per row. Non-blocking: the gifts
 // are already committed, so a failure is logged rather than failing the row.
 export const applyLinkedDonorUpdates = async (rows: BatchProcessingRow[]) => {
   const updatesByDonorId = new Map<
     string,
-    { id: string; emails?: DonorEmailsUpdate['emails']; supporterEmailOptOut?: true }
+    { id: string; emails?: DonorEmailsUpdate['emails']; emailMarketing?: 'NOT_ALLOWED' }
   >();
 
   for (const row of rows) {
     const emailUpdate = deriveLinkedDonorEmailUpdate(row);
-    const optOutUpdate = deriveLinkedDonorSupporterEmailOptOutUpdate(row);
+    const optOutUpdate = deriveLinkedDonorEmailMarketingUpdate(row);
 
     for (const donorId of [emailUpdate?.donorId, optOutUpdate?.donorId]) {
       if (donorId && !updatesByDonorId.has(donorId)) {
@@ -509,7 +509,8 @@ export const applyLinkedDonorUpdates = async (rows: BatchProcessingRow[]) => {
     }
 
     if (optOutUpdate) {
-      updatesByDonorId.get(optOutUpdate.donorId)!.supporterEmailOptOut = true;
+      updatesByDonorId.get(optOutUpdate.donorId)!.emailMarketing =
+        optOutUpdate.emailMarketing;
     }
   }
 

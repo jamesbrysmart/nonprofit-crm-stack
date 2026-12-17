@@ -25,7 +25,7 @@ import { isRateLimitError } from 'src/core-api/rate-limit-retry';
 export {
   buildNewPersonCreateData,
   deriveLinkedDonorEmailUpdate,
-  deriveLinkedDonorSupporterEmailOptOutUpdate,
+  deriveLinkedDonorEmailMarketingUpdate,
   deriveRecurringCadenceFromProviderEvidence,
 } from './batch-processing.executor.support';
 

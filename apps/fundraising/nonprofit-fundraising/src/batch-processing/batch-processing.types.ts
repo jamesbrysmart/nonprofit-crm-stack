@@ -103,7 +103,7 @@ export type BatchProcessingRow = {
   donorResolutionState: string | null;
   donor: {
     id: string;
-    supporterEmailOptOut?: boolean | null;
+    emailMarketing?: string | null;
     emails?: {
       primaryEmail?: string | null;
       additionalEmails?: string[] | null;

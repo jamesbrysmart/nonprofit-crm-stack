@@ -90,7 +90,7 @@ export const GIFT_STAGING_PROCESSING_ROW_SELECTION = {
   donorResolutionState: true,
   donor: {
     id: true,
-    supporterEmailOptOut: true,
+    emailMarketing: true,
     emails: {
       primaryEmail: true,
       additionalEmails: true,

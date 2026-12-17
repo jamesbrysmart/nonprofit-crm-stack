@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildNewPersonCreateData,
   deriveLinkedDonorEmailUpdate,
-  deriveLinkedDonorSupporterEmailOptOutUpdate,
+  deriveLinkedDonorEmailMarketingUpdate,
   deriveRecurringCadenceFromProviderEvidence,
 } from 'src/batch-processing/batch-processing.executor';
 import { buildGiftPayloadFromRow } from 'src/batch-processing/batch-processing.executor.support';
@@ -180,92 +180,57 @@ describe('deriveLinkedDonorEmailUpdate', () => {
   });
 });
 
-describe('deriveLinkedDonorSupporterEmailOptOutUpdate', () => {
-  it('returns a sticky opt-out update for a linked donor when staged true', () => {
-    expect(
-      deriveLinkedDonorSupporterEmailOptOutUpdate(
-        buildProcessingRow({
-          supporterEmailOptOut: true,
-          donor: {
-            id: 'person_1',
-            supporterEmailOptOut: false,
-          },
-        }),
-      ),
-    ).toEqual({
-      donorId: 'person_1',
-      supporterEmailOptOut: true,
-    });
-  });
+describe('deriveLinkedDonorEmailMarketingUpdate', () => {
+  const derive = (
+    supporterEmailOptOut: boolean | null,
+    emailMarketing: string | null,
+  ) =>
+    deriveLinkedDonorEmailMarketingUpdate(
+      buildProcessingRow({
+        supporterEmailOptOut,
+        donor: { id: 'person_1', emailMarketing },
+      }),
+    );
 
-  it('does not clear or rewrite when staged value is false, null, or already true', () => {
-    expect(
-      deriveLinkedDonorSupporterEmailOptOutUpdate(
-        buildProcessingRow({
-          supporterEmailOptOut: false,
-          donor: {
-            id: 'person_1',
-            supporterEmailOptOut: true,
-          },
-        }),
-      ),
-    ).toBeNull();
+  it.each([null, 'ALLOWED'])(
+    'records a ticked opt-out as not allowed when the preference is %s',
+    (emailMarketing) => {
+      expect(derive(true, emailMarketing)).toEqual({
+        donorId: 'person_1',
+        emailMarketing: 'NOT_ALLOWED',
+      });
+    },
+  );
 
-    expect(
-      deriveLinkedDonorSupporterEmailOptOutUpdate(
-        buildProcessingRow({
-          supporterEmailOptOut: null,
-          donor: {
-            id: 'person_1',
-            supporterEmailOptOut: true,
-          },
-        }),
-      ),
-    ).toBeNull();
+  it.each([null, 'ALLOWED', 'NOT_ALLOWED'])(
+    'leaves a preference of %s unchanged when the opt-out is not ticked',
+    (emailMarketing) => {
+      expect(derive(false, emailMarketing)).toBeNull();
+      expect(derive(null, emailMarketing)).toBeNull();
+    },
+  );
 
-    expect(
-      deriveLinkedDonorSupporterEmailOptOutUpdate(
-        buildProcessingRow({
-          supporterEmailOptOut: true,
-          donor: {
-            id: 'person_1',
-            supporterEmailOptOut: true,
-          },
-        }),
-      ),
-    ).toBeNull();
+  it('does not rewrite a preference that is already not allowed', () => {
+    expect(derive(true, 'NOT_ALLOWED')).toBeNull();
   });
 });
 
 describe('buildNewPersonCreateData', () => {
-  it('defaults a new person to false by omitting supporterEmailOptOut unless staged true', () => {
-    expect(
-      buildNewPersonCreateData(
-        buildProcessingRow({
-          supporterEmailOptOut: null,
-        }),
-      ),
-    ).not.toHaveProperty('supporterEmailOptOut');
+  it.each([null, false])(
+    'leaves email marketing blank when the opt-out is %s',
+    (supporterEmailOptOut) => {
+      expect(
+        buildNewPersonCreateData(buildProcessingRow({ supporterEmailOptOut })),
+      ).not.toHaveProperty('emailMarketing');
+    },
+  );
 
+  it('records a ticked opt-out as not allowed', () => {
     expect(
       buildNewPersonCreateData(
-        buildProcessingRow({
-          supporterEmailOptOut: false,
-        }),
+        buildProcessingRow({ supporterEmailOptOut: true }),
       ),
-    ).not.toHaveProperty('supporterEmailOptOut');
-  });
-
-  it('sets supporterEmailOptOut for a new person when staged true', () => {
-    expect(
-      buildNewPersonCreateData(
-        buildProcessingRow({
-          supporterEmailOptOut: true,
-        }),
-      ),
-    ).toMatchObject({
-      supporterEmailOptOut: true,
-    });
+    ).toMatchObject({ emailMarketing: 'NOT_ALLOWED' });
   });
 });
 

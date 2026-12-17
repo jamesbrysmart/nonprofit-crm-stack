@@ -3,6 +3,7 @@ import {
   defineView,
 } from 'twenty-sdk/define';
 import {
+  EMAIL_MARKETING_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   FIRST_GIFT_DATE_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   GIFT_COUNT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   HAS_ACTIVE_RECURRING_AGREEMENT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
@@ -14,7 +15,9 @@ import {
   MAILING_ADDRESS_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   MONTHS_SINCE_LAST_GIFT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   PERSON_DETAILS_VIEW_UNIVERSAL_IDENTIFIER,
-  SUPPORTER_EMAIL_OPT_OUT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+  PHONE_MARKETING_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+  POST_MARKETING_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+  SMS_MARKETING_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
   SUPPORTER_ROLES_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
@@ -190,16 +193,6 @@ export default defineView({
       size: 180,
     },
     {
-      universalIdentifier: '40cd685a-90b8-41a6-8153-af23be0689e7',
-      fieldMetadataUniversalIdentifier:
-        SUPPORTER_EMAIL_OPT_OUT_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
-      viewFieldGroupUniversalIdentifier:
-        PREFERENCES_AND_ADMIN_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
-      position: 0,
-      isVisible: true,
-      size: 180,
-    },
-    {
       universalIdentifier: '5ddd6675-5fb9-4460-bd06-fb0134c26adf',
       fieldMetadataUniversalIdentifier:
         SUPPORTER_ROLES_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
@@ -235,9 +228,49 @@ export default defineView({
         IS_DECEASED_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
       viewFieldGroupUniversalIdentifier:
         PREFERENCES_AND_ADMIN_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
-      position: 1,
+      position: 4,
       isVisible: true,
       size: 140,
+    },
+    {
+      universalIdentifier: '89750a93-5f04-420c-9efd-401a8c0ea792',
+      fieldMetadataUniversalIdentifier:
+        EMAIL_MARKETING_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        PREFERENCES_AND_ADMIN_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 0,
+      isVisible: true,
+      size: 160,
+    },
+    {
+      universalIdentifier: '0148c330-2562-4acd-b762-d80a43036cdf',
+      fieldMetadataUniversalIdentifier:
+        PHONE_MARKETING_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        PREFERENCES_AND_ADMIN_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 1,
+      isVisible: true,
+      size: 160,
+    },
+    {
+      universalIdentifier: 'd2021643-33b2-4a8f-84a0-8caad2b87b1d',
+      fieldMetadataUniversalIdentifier:
+        POST_MARKETING_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        PREFERENCES_AND_ADMIN_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 2,
+      isVisible: true,
+      size: 160,
+    },
+    {
+      universalIdentifier: '52d6abe1-e6b7-4c76-b18f-ac614eea5e96',
+      fieldMetadataUniversalIdentifier:
+        SMS_MARKETING_ON_PERSON_FIELD_UNIVERSAL_IDENTIFIER,
+      viewFieldGroupUniversalIdentifier:
+        PREFERENCES_AND_ADMIN_FIELD_GROUP_UNIVERSAL_IDENTIFIER,
+      position: 3,
+      isVisible: true,
+      size: 160,
     },
   ],
 });
