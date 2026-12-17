@@ -270,13 +270,20 @@ These are early working observations, not fixed rules.
 
 ### Adding An Object And The Generated Client
 
-**Usual approach.** Twenty recommends `twenty app add` for new entities, so start
-there, inside the app. Handwritten definitions are fine where the CLI has no
-generator (record-page tabs, indexes, reverse relation fields), for repetitive
-definitions once the pattern is known, and to follow the app's own conventions
-for file names and shared identifiers. Review `twenty app plan` before applying
-metadata changes. `--yes` approves object and field deletions without asking, so
-use it only when the plan has been checked.
+**Usual approach.** Where Twenty has a generator, run `twenty app add` inside the
+app and adapt the output where needed. Where it doesn't (record-page tabs, indexes
+and reverse relation fields, for example), write the definition by hand, following
+Twenty's current SDK documentation, app scaffold and official example apps.
+
+Our own files are not the reference: some conventions date from early SDK versions.
+Keep one where it still has a practical benefit, such as consistent file names
+within the app. Where it only differs from Twenty's current approach out of habit,
+use Twenty's approach for new work; existing files don't need converting for its
+own sake. This is a default for judgement, not a checklist, and small edits or
+repeated definitions don't each need a generator run.
+
+Review `twenty app plan` before applying metadata changes. `--yes` approves object
+and field deletions without asking, so use it only when the plan has been checked.
 
 Prefer the creation form Twenty generates, which also picks up fields a workspace
 adds later. Add a `RECORD_FORM` layout only when there is a reason to replace it.
