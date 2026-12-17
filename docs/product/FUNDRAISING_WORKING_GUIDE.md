@@ -71,6 +71,14 @@ One concrete example already identified for future expansion here:
 - Twenty does not allow duplicate `Person.emails.primaryEmail` values.
 - That means a staged gift with an email already used by another donor cannot safely proceed as a new donor without review.
 
+### Marketing Preferences
+
+Each person has a marketing preference for email, phone, post and SMS: Allowed, Not allowed, or blank when no preference is recorded. The app records preferences; each organisation decides how to use them in its filters and workflows.
+
+- Ticking "Do not send me supporter emails" on a donation form sets Email marketing to Not allowed when the gift is processed. Leaving it unticked changes nothing.
+- Until that gift is processed, the opt-out shows only on the gift staging record.
+- Changing a preference does not update Twenty's campaign unsubscribe list, and unsubscribing from a campaign does not change the preference. If you send Twenty campaigns, check both.
+
 ## Configuration Notes
 
 This guide can include lightweight admin/configuration notes where configuration materially changes user workflow.
