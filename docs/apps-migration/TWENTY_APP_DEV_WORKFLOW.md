@@ -268,6 +268,37 @@ These are early working observations, not fixed rules.
   - existing `universalIdentifier`s should be treated as stable assets and only changed with intent,
   - and when sync failures are ambiguous, it is usually better to isolate by metadata slice before touching IDs.
 
+### Adding An Object And The Generated Client
+
+Checked on CLI and SDK 2.72.0, 2026-12-17, while adding Relationships and Households.
+
+1. Run `twenty app add object|field|logic-function` inside the app, then edit the
+   generated files: rename them to the app's `*.object.ts`-style names and move
+   identifiers into `src/constants/` where other files need them. The CLI doesn't
+   generate record-page tabs, indexes or reverse relation fields; write those with
+   their `define*` function and a new UUID v4.
+2. Run `twenty app plan --remote <name>` and read it before every
+   `twenty app apply --remote <name>`, including small follow-ups. Leave out
+   `--yes`, which approves object and field deletions without asking.
+3. Code that reads a new object through `CoreApiClient` can't typecheck until that
+   object is on the server. `app apply` and `app dev` typecheck first and
+   regenerate the client only after syncing. So apply the object, fields and
+   layouts first, then add the functions or components that use them, and plan and
+   apply again. This is our working order; Twenty's docs describe the generation
+   step but not this case. Installing a published app isn't affected.
+4. The client is written to the app's `node_modules/twenty-client-sdk`, isn't
+   committed and follows symlinks. Never let a prototype share another app's
+   `node_modules`: applying it overwrites that app's client, and typecheck then
+   reports the app's own objects as missing. Repair it with
+   `twenty app generate-client --remote <name>`.
+5. If `apply` fails after syncing (a sign-in token expired mid-run, for example),
+   run `plan` again. If it reports no changes, only the client is missing: run
+   `twenty app generate-client`.
+
+Prefer what Twenty generates for an object. Its creation form already includes
+every field staff can edit, and fields a workspace adds later; a `RECORD_FORM`
+layout of our own would replace it.
+
 ## 9. Cross-app Lessons from Gift Aid
 
 The Gift Aid rehearsal used Twenty 2.59.2, SDK 2.59.0 and CLI 2.61.0.
